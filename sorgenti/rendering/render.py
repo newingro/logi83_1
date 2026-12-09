@@ -12,8 +12,8 @@ os.makedirs(outdir, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=RP + 'scene.blend')
 sc0 = bpy.context.scene; sc0.view_settings.view_transform = 'Khronos PBR Neutral'; sc0.view_settings.look = 'None'; sc0.view_settings.exposure = -1.85
 if 'Sun' in bpy.data.lights: bpy.data.lights['Sun'].color = (1, .985, .965)
-sc = bpy.context.scene; sc.cycles.samples = spp; sc.render.resolution_percentage = pct
-META = json.load(open(RP + 'meta.json'))
+sc = bpy.context.scene; sc.cycles.samples = spp; sc.render.use_persistent_data = True; sc.render.resolution_percentage = pct
+META = json.load(open(RP + os.environ.get('META', 'meta.json')))
 B3 = lambda v: Vector((v[0], -v[2], v[1]))
 O = bpy.data.objects
 def fk(i):
