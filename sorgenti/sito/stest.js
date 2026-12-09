@@ -13,15 +13,15 @@ const k=process.argv[2]||'d',Q=process.argv[3]||'',PF=process.argv[4]||k;fs.mkdi
   const body=fs.readFileSync(f);await new Promise(z=>setTimeout(z,f.endsWith('three.min.js')?300:0));
   r.fulfill({status:200,body,headers:{'content-type':TY[path.extname(f)]||'application/octet-stream','content-length':String(body.length)}})});
  const t0=Date.now();await p.goto('http://site.local/'+Q);
- const seen=new Set();for(let i=0;i<40;i++){const s=await p.evaluate(()=>{const l=document.getElementById('load');return l?l.querySelector('p').textContent+' '+document.getElementById('lpc').textContent:'-'});seen.add(s.replace(/ \d+%$/,''));
+ const seen=new Set();for(let i=0;i<40;i++){const s=await p.evaluate(()=>{const l=document.getElementById('load');return l?l.querySelector('p').textContent+' '+document.getElementById('lpc').textContent:'-'});seen.add(s.replace(/ \d+$/,''));
   if(i===3)await p.screenshot({path:OUT+PF+'-splash.png'});if(await p.evaluate(()=>document.getElementById('load').classList.contains('out')))break;await p.waitForTimeout(500)}
- await p.waitForFunction(()=>document.getElementById('load').classList.contains('out'),null,{timeout:90000});
+ await p.waitForFunction(()=>document.getElementById('load').classList.contains('out'),null,{timeout:300000});
  console.log(PF,'splash steps',JSON.stringify([...seen]));
  console.log(PF,'ready after',Date.now()-t0,'ms',JSON.stringify(await p.evaluate(()=>window.__scene())));
  await p.evaluate(()=>window.__snap=true);
  const info=await p.evaluate(()=>{const s=document.querySelector('#story');return{top:s.offsetTop,h:s.offsetHeight,ih:innerHeight}});
  const H=info.h-info.ih;
- for(const [i,f] of [[0,0],[1,.2],[2,.42],[3,.62],[4,.85],[5,1]]){await p.evaluate(y=>scrollTo(0,y),Math.round(H*f)+info.top);await p.waitForTimeout(f===0?400:2500);
+ for(const [i,f] of [[0,0],[1,.2],[2,.42],[3,.62],[4,.85],[5,1]]){await p.evaluate(y=>scrollTo(0,y),Math.round(H*f)+info.top);await p.waitForTimeout(f===1?9000:2500);
   await p.screenshot({path:OUT+PF+'-story'+i+'.png'})}
  const st=await p.evaluate(()=>window.__scene());console.log(PF,'after scroll',JSON.stringify({state:st.state,tier:st.tier,dpr:st.dpr,calls:st.calls,tris:st.tris,drops:st.drops}));
  console.log(PF,'errors',JSON.stringify(errs));await b.close()})();

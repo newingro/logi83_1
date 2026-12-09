@@ -18,9 +18,9 @@ def cut(a, b, new, keep_b=True):
 
 # ---- head ----
 rep("""In home un magazzino 3D in WebGL segue un pallet dal ricevimento alla spedizione mentre si scorre; le landing hanno moduli a passi che qualificano e smistano il contatto. Mockup di sito web, scroll storytelling 3D, landing page di lead generation.""",
-    """In home un magazzino 3D in tempo reale (three.js), preparato e testato sul dispositivo durante la schermata di caricamento, segue un pallet dal ricevimento alla spedizione mentre si scorre; seguono numeri, servizi, settori, sedi e risultati. Le landing hanno moduli a passi che qualificano e smistano il contatto. Mockup di sito web, scroll storytelling 3D, landing page di lead generation.""")
+    """In home un magazzino 3D in tempo reale (three.js) con la luce calcolata in anticipo in path tracing (Cycles), preparato e testato sul dispositivo durante la schermata di caricamento, segue un pallet dal ricevimento alla spedizione mentre si scorre; seguono numeri, servizi, settori, sedi e risultati. Le landing hanno moduli a passi che qualificano e smistano il contatto. Mockup di sito web, scroll storytelling 3D, landing page di lead generation.""")
 rep("""   PICTURE sticky WebGL warehouse on the home; the same scene framed differently on each landing page""",
-    """   PICTURE real-time three.js warehouse on the home, quality picked by a frame-time test during loading; path-traced stills of the same scene on the sections and landing pages""")
+    """   PICTURE real-time three.js warehouse on the home with Cycles-baked lightmaps, quality picked by a frame-time test during loading; path-traced stills of the same scene on the sections and landing pages""")
 rep("""numbers, services, sectors, network, proof, routes, footer; landing: hero + 3D""",
     """brief with numbers, services, sectors, network, proof, routes, footer; landing: hero + still""")
 # ---- CSS ----
@@ -28,15 +28,22 @@ rep(""".stage canvas,.lp3d canvas{position:absolute;inset:0;width:100%;height:10
     """.stage canvas,.stage img.still{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage img.still{object-fit:cover}
 html.loading{overflow:hidden}
-.load{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--panel);transition:opacity .6s ease,visibility .6s}
-.load.out{opacity:0;visibility:hidden}
-.ldb{text-align:center;padding:24px}
+.load{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(120% 95% at 50% 42%,#fff 0%,#f4f7fa 55%,#e7eef3 100%);transition:clip-path 1.05s cubic-bezier(.76,0,.24,1),visibility 0s linear 1.05s;clip-path:inset(0 0 0 0)}
+.load.out{clip-path:inset(0 0 100% 0);visibility:hidden}
+.ldb{display:grid;justify-items:center;text-align:center;padding:24px;transition:opacity .45s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.load.out .ldb{opacity:0;transform:translateY(-28px)}
 .ldb .logo{justify-content:center}
-.load p{margin:18px 0 0;color:var(--mut);font-size:15px}
-.lbar{width:min(300px,72vw);height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px auto 8px}
-.lbar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s ease}
-.lpc{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:reduce){.load,.lbar i{transition:none}}
+.lnum{display:flex;align-items:flex-start;margin-top:clamp(22px,4vh,40px);font-size:clamp(76px,12.5vw,176px);font-weight:300;line-height:.9;letter-spacing:-.045em;color:var(--ink);font-variant-numeric:tabular-nums}
+.lnum i{font-style:normal;font-size:.26em;font-weight:500;letter-spacing:0;color:var(--blue);margin:.42em 0 0 .1em}
+.lstep{margin:20px 0 0;min-height:1.5em;font-size:15.5px;color:var(--ink)}
+.lstep.in{animation:lsin .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes lsin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.lnote{margin:8px 0 0;max-width:48ch;font-size:13px;line-height:1.55;color:var(--mut)}
+.lline{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(10,58,92,.08)}
+.lline i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--blue) 60%,#3aa6ee);transform:scaleX(0);transform-origin:0 50%}
+.stage canvas{transition:opacity 1.1s ease .25s,transform 1.8s cubic-bezier(.2,.7,.2,1) .15s}
+html.loading .stage canvas{opacity:0;transform:scale(1.04)}
+@media(prefers-reduced-motion:reduce){.load,.ldb,.lline i,.stage canvas{transition:none}.lstep.in{animation:none}html.loading .stage canvas{transform:none}}
 .lp3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}""")
 rep(""".tag{position:absolute;z-index:3;left:0;top:0;transform:translate(-50%,-100%);""", """.tag{position:absolute;z-index:3;left:0;top:0;opacity:0;transform:translate(-50%,-100%);""")
 rep(""".no3d{display:grid;place-items:center;color:var(--mut);font-size:15px;text-align:center;padding:24px}\n""", "")
@@ -56,7 +63,7 @@ mq_new = """@media(max-width:1100px){.stats{grid-template-columns:repeat(3,minma
 s = s.replace(mq_old, mq_new)
 # ---- loading splash ----
 rep("<body>\n", """<body>
-<div class="load" id="load" role="status" aria-live="polite"><div class="ldb"><span class="logo"><svg viewBox="100 153 386 380" aria-hidden="true"><path fill="currentColor" d="M265 153 289 195 173 397H220L196 440H100Z"/><path fill="currentColor" d="M321 245 345 287 229 489H461L486 532H156Z"/></svg><b>LOGI83</b></span><p>Preparazione della scena 3D</p><div class="lbar"><i id="lbar"></i></div><span class="lpc" id="lpc">0%</span></div></div>
+<div class="load" id="load" role="status" aria-live="polite"><div class="ldb"><span class="logo"><svg viewBox="100 153 386 380" aria-hidden="true"><path fill="currentColor" d="M265 153 289 195 173 397H220L196 440H100Z"/><path fill="currentColor" d="M321 245 345 287 229 489H461L486 532H156Z"/></svg><b>LOGI83</b></span><div class="lnum" aria-hidden="true"><span id="lpc">0</span><i>%</i></div><p class="lstep">Preparazione della scena 3D</p><p class="lnote">Luce calcolata in anticipo in path tracing, scena 3D in tempo reale nel browser</p></div><div class="lline" aria-hidden="true"><i id="lbar"></i></div></div>
 """)
 # ---- home sections ----
 cut("""<section class="nums band" aria-label="Logi83 in numeri">""", """<footer class="foot band">""", open(SP + 'new_home.html', encoding='utf-8').read())
@@ -64,7 +71,7 @@ rep("""<p>Servizi · Settori · Sedi<br>""", """<p class="fl"><button data-go="s
 # ---- scripts ----
 rep("const LOGOS={bv:'%%bv%%',accredia:'%%accredia%%',confindustria:'%%confindustria%%'};","const LOGOS={bv:'%%bv%%',accredia:'%%accredia%%',confindustria:'%%confindustria%%'};\nconst ALT=%%ALT%%;")
 rep("""<script>%%THREE%%</script>\n""", "")
-cut("/* ---------- 3D scene ---------- */", "/* ---------- home content ---------- */", open(SP + 'new_scene.js', encoding='utf-8').read())
+cut("/* ---------- 3D scene ---------- */", "/* ---------- home content ---------- */", open(SP + 'scene_baked.out.js', encoding='utf-8').read())
 cut("const ICON={", "/* map */", open(SP + 'new_home.js', encoding='utf-8').read())
 rep("""stroke:#f2f6f9;stroke-width:3px""", """stroke:#fff;stroke-width:3px""")
 cut("/* sample dashboard bars */", "/* counters */", "")
@@ -75,5 +82,8 @@ rep(""" preset=L.cam;mode='lp';attach($('#lp3d'))}""", """}""")
 rep(""" if(r==='home'){mode='home';$('#r-lp').innerHTML='';attach($('#stage'))}else renderLP(r);""", """ if(r==='home'){$('#r-lp').innerHTML='';sceneHome()}else renderLP(r);""")
 for bad in ('attach(', 'shown=', 'v/d.'):
     assert bad not in s, bad
+# the chapter rail enters with the story, not over the aerial hero
+rep(""".rail{position:absolute;z-index:3;right:max(3vw,16px);top:50%;transform:translateY(-50%);display:grid;gap:10px;list-style:none;margin:0;padding:0}""",
+    """.rail{position:absolute;z-index:3;right:max(3vw,16px);top:50%;transform:translate(calc(var(--ov,1)*24px),-50%);opacity:clamp(0,calc(1.25 - var(--ov,1)*2.5),1);display:grid;gap:10px;list-style:none;margin:0;padding:0;pointer-events:none}""")
 open(P, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

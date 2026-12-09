@@ -46,6 +46,24 @@ TH = SP + 'three/package/build/three.min.js'
 os.makedirs(OUT + 'js', exist_ok=True)
 import shutil; shutil.copyfile(TH, OUT + 'js/three.min.js')
 src = src.replace('%%THREE_SIZE%%', str(os.path.getsize(TH)))
+# ---- baked 3D scene: geometry, lightmaps, textures ----
+W3D = RP + 'web/'; D3 = OUT + '3d/'
+shutil.rmtree(D3, ignore_errors=True); os.makedirs(D3 + 'lm'); os.makedirs(D3 + 'tex')
+J = json.load(open(W3D + 'scene.json')); J['lmK'] = {k: v['K'] for k, v in json.load(open(W3D + 'lm/info.json')).items() if k in 'WEG'}
+open(D3 + 'scene.json', 'w').write(json.dumps(J, separators=(',', ':')))
+import gzip
+raw = open(W3D + 'scene.bin', 'rb').read(); open(D3 + 'scene.bin', 'wb').write(raw)
+open(D3 + 'scene.bgz', 'wb').write(gzip.compress(raw, 9, mtime=0))
+LMS = {'W': (4096, 2048), 'E': (4096, 2048), 'G': (2048, 1024)}
+for k, ss in LMS.items():
+    for z in ss: shutil.copyfile(W3D + 'lm/%s_%d.webp' % (k, z), D3 + 'lm/%s_%d.webp' % (k, z))
+for k in J['tex']: shutil.copyfile(W3D + 'tex/%s.webp' % k, D3 + 'tex/%s.webp' % k)
+sz = lambda f: os.path.getsize(D3 + f)
+AS = {'three': os.path.getsize(TH), 'bin': sz('scene.bin'), 'bgz': sz('scene.bgz'), 'json': sz('scene.json'),
+      'lm': {k: {str(z): sz('lm/%s_%d.webp' % (k, z)) for z in ss} for k, ss in LMS.items()},
+      'texAll': sum(sz('tex/%s.webp' % k) for k in J['tex'])}
+src = src.replace('%%ASSETS%%', json.dumps(AS, separators=(',', ':')))
+print('3d assets', AS)
 L = json.load(open(SP + 'logos.json'))
 for k in ['confindustria', 'bv', 'accredia', 'strategia', 'skills', 'spazio']:
     src = src.replace('%%' + k + '%%', L[k])

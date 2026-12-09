@@ -383,9 +383,9 @@ function applyHero(st){HF.pose(st.x,st.z,st.th,st.d,st.steer);HF.lift(st.h);
 /* ---------- camera ---------- */
 const CK=[{s:0,p:[58,44,62],t:[4,0,0]},{s:.06,p:[17.5,5.8,23.2],t:[29,1.3,15.8]},{s:.13,f:[-4,6.5,9],t:[0,1,0]},{s:.22,f:[5,8,10],t:[0,1,0]},{s:.30,f:[4,9.5,11],t:[0,1.5,0]},
  {s:.42,p:[-14.7,5.3,.8],t:[-10.9,3.2,-6.2]},{s:.60,p:[-14.7,5.3,.8],t:[-10.9,3.2,-6.2]},{s:.68,f:[4,9,11],t:[0,1,0]},{s:.79,f:[6,8,9],t:[0,1,0]},
- {s:.85,p:[15,6.6,-2.2],t:[6,1,-13.2]},{s:.905,p:[15,6.6,-2.2],t:[6,1,-13.2]},{s:.95,f:[-3,5.5,8],t:[0,1,0]},{s:.975,p:[26.5,12,7],t:[32.5,.5,-5.5]},{s:1,p:[43.5,9,11.5],t:[36,.9,-5.6]}];
+ {s:.85,p:[15,6.6,-2.2],t:[6,1,-13.2]},{s:.905,p:[15,6.6,-2.2],t:[6,1,-13.2]},{s:.95,f:[-3,5.5,8],t:[0,1,0]},{s:.975,p:[26.5,12,7],t:[32.5,.5,-5.5]},{s:1,p:[54.5,12.5,24],t:[43.5,1.8,-6],mp:[53,30,13],mt:[39,1.5,-6]}];
 const cP=new T.Vector3(),cT=new T.Vector3(),gP=new T.Vector3(),gT=new T.Vector3(),kP=new T.Vector3(),kT=new T.Vector3();let camInit=false,sS=-1;
-function key(k,o,t){if(k.f){o.copy(HP.position).add(_p.set(k.f[0],k.f[1],k.f[2]));t.copy(HP.position).add(_p.set(k.t[0],k.t[1],k.t[2]))}else{o.set(k.p[0],k.p[1],k.p[2]);t.set(k.t[0],k.t[1],k.t[2])}}
+function key(k,o,t){if(k.f){o.copy(HP.position).add(_p.set(k.f[0],k.f[1],k.f[2]));t.copy(HP.position).add(_p.set(k.t[0],k.t[1],k.t[2]))}else{const m=k.mp&&innerWidth<=700;o.fromArray(m?k.mp:k.p);t.fromArray(m?k.mt:k.t)}}
 function camTo(p,t,dt,snap){if(!camInit||snap){cP.copy(p);cT.copy(t);camInit=true}else{const k=1-Math.exp(-dt*3.2);cP.lerp(p,k);cT.lerp(t,k)}cam.position.copy(cP);cam.lookAt(cT);shadowAt(cT,cP.distanceTo(cT)*.8)}
 function story(s,dt,snap){sS=(sS<0||snap)?s:sS+(s-sS)*(1-Math.exp(-dt*4.5));applyHero(heroState(sS));
  let i=0;while(i<CK.length-2&&sS>CK[i+1].s)i++;const a=CK[i],b=CK[i+1],u=sm(clamp((sS-a.s)/(b.s-a.s)));key(a,gP,gT);key(b,kP,kT);gP.lerp(kP,u);gT.lerp(kT,u);camTo(gP,gT,dt,snap)}
