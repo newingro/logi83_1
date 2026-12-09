@@ -18,15 +18,15 @@ def cut(a, b, new, keep_b=True):
 
 # ---- head ----
 rep("""In home un magazzino 3D in WebGL segue un pallet dal ricevimento alla spedizione mentre si scorre; le landing hanno moduli a passi che qualificano e smistano il contatto. Mockup di sito web, scroll storytelling 3D, landing page di lead generation.""",
-    """In home un video renderizzato di un magazzino, guidato dallo scorrimento dopo una breve schermata di caricamento, segue un pallet dal ricevimento alla spedizione; seguono numeri, servizi, settori, sedi e risultati. Le landing hanno moduli a passi che qualificano e smistano il contatto. Mockup di sito web, scroll storytelling, landing page di lead generation.""")
+    """In home un magazzino 3D in tempo reale (three.js), preparato e testato sul dispositivo durante la schermata di caricamento, segue un pallet dal ricevimento alla spedizione mentre si scorre; seguono numeri, servizi, settori, sedi e risultati. Le landing hanno moduli a passi che qualificano e smistano il contatto. Mockup di sito web, scroll storytelling 3D, landing page di lead generation.""")
 rep("""   PICTURE sticky WebGL warehouse on the home; the same scene framed differently on each landing page""",
-    """   PICTURE path-traced warehouse frames (rendered offline) scrubbed by scroll on the home; stills of the same scene on the sections and landing pages""")
+    """   PICTURE real-time three.js warehouse on the home, quality picked by a frame-time test during loading; path-traced stills of the same scene on the sections and landing pages""")
 rep("""numbers, services, sectors, network, proof, routes, footer; landing: hero + 3D""",
     """brief with numbers, services, sectors, network, proof, routes, footer; landing: hero + still""")
-rep('<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">', '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">\n<link rel="preload" as="image" href="f/d/000.webp" media="(min-width:701px) and (min-aspect-ratio:3/4)">\n<link rel="preload" as="image" href="f/m/000.webp" media="(max-width:700px), (max-aspect-ratio:3/4)">')
 # ---- CSS ----
 rep(""".stage canvas,.lp3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}""",
-    """.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#dbe6ee}
+    """.stage canvas,.stage img.still{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage img.still{object-fit:cover}
 html.loading{overflow:hidden}
 .load{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--panel);transition:opacity .6s ease,visibility .6s}
 .load.out{opacity:0;visibility:hidden}
@@ -58,15 +58,13 @@ s = s.replace(mq_old, mq_new)
 rep("<body>\n", """<body>
 <div class="load" id="load" role="status" aria-live="polite"><div class="ldb"><span class="logo"><svg viewBox="100 153 386 380" aria-hidden="true"><path fill="currentColor" d="M265 153 289 195 173 397H220L196 440H100Z"/><path fill="currentColor" d="M321 245 345 287 229 489H461L486 532H156Z"/></svg><b>LOGI83</b></span><p>Preparazione della scena 3D</p><div class="lbar"><i id="lbar"></i></div><span class="lpc" id="lpc">0%</span></div></div>
 """)
-rep("""<span class="pn">Prototipo: scorrete, la scena 3D segue un pallet dal ricevimento alla spedizione.</span>""",
-    """<span class="pn">Prototipo: scorrete, la sequenza renderizzata segue un pallet dal ricevimento alla spedizione.</span>""")
 # ---- home sections ----
 cut("""<section class="nums band" aria-label="Logi83 in numeri">""", """<footer class="foot band">""", open(SP + 'new_home.html', encoding='utf-8').read())
 rep("""<p>Servizi · Settori · Sedi<br>""", """<p class="fl"><button data-go="servizi">Servizi</button><button data-go="settori">Settori</button><button data-go="sedi">Sedi</button></p><p>""")
 # ---- scripts ----
 rep("const LOGOS={bv:'%%bv%%',accredia:'%%accredia%%',confindustria:'%%confindustria%%'};","const LOGOS={bv:'%%bv%%',accredia:'%%accredia%%',confindustria:'%%confindustria%%'};\nconst ALT=%%ALT%%;")
 rep("""<script>%%THREE%%</script>\n""", "")
-cut("/* ---------- 3D scene ---------- */", "/* ---------- home content ---------- */", open(SP + 'new_player.js', encoding='utf-8').read())
+cut("/* ---------- 3D scene ---------- */", "/* ---------- home content ---------- */", open(SP + 'new_scene.js', encoding='utf-8').read())
 cut("const ICON={", "/* map */", open(SP + 'new_home.js', encoding='utf-8').read())
 rep("""stroke:#f2f6f9;stroke-width:3px""", """stroke:#fff;stroke-width:3px""")
 cut("/* sample dashboard bars */", "/* counters */", "")
@@ -74,8 +72,8 @@ cut("/* sample dashboard bars */", "/* counters */", "")
 rep("""['Gestite anche i resi?','Sì, se ci serve: segnatelo tra i servizi nel modulo.']""", """['Gestite anche i resi?','Sì, se vi serve: segnatelo tra i servizi nel modulo.']""") if "Sì, se ci serve" in s else None
 rep("""<div class="lp3d" id="lp3d"></div>""", """<figure class="lp3d" id="lp3d" style="margin:0"><img src="img/${L.cam}.webp" width="1200" height="900" alt="${esc(ALT[L.cam])}" decoding="async"><figcaption class="cap">Rendering</figcaption></figure>""")
 rep(""" preset=L.cam;mode='lp';attach($('#lp3d'))}""", """}""")
-rep(""" if(r==='home'){mode='home';$('#r-lp').innerHTML='';attach($('#stage'))}else renderLP(r);""", """ if(r==='home'){$('#r-lp').innerHTML='';shown=-1}else renderLP(r);""")
-for bad in ('W3.', 'attach(', 'THREE', 'WebGL'):
+rep(""" if(r==='home'){mode='home';$('#r-lp').innerHTML='';attach($('#stage'))}else renderLP(r);""", """ if(r==='home'){$('#r-lp').innerHTML='';sceneHome()}else renderLP(r);""")
+for bad in ('attach(', 'shown=', 'v/d.'):
     assert bad not in s, bad
 open(P, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

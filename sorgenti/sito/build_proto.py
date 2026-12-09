@@ -42,6 +42,10 @@ def tags(d, keys):
 if len(sys.argv) > 1 and sys.argv[1] == 'assets':
     assets()
 src = open(OUT + 'src.html', encoding='utf-8').read()
+TH = SP + 'three/package/build/three.min.js'
+os.makedirs(OUT + 'js', exist_ok=True)
+import shutil; shutil.copyfile(TH, OUT + 'js/three.min.js')
+src = src.replace('%%THREE_SIZE%%', str(os.path.getsize(TH)))
 L = json.load(open(SP + 'logos.json'))
 for k in ['confindustria', 'bv', 'accredia', 'strategia', 'skills', 'spazio']:
     src = src.replace('%%' + k + '%%', L[k])
