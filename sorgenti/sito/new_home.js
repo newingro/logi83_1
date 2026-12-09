@@ -1,0 +1,15 @@
+const SVC=[['forklift','Logistica in outsourcing','Gestiamo il vostro magazzino con persone nostre, processi condivisi e KPI concordati con voi. Facchinaggio compreso.','#lp-outsourcing','Richiedi un\'analisi di fattibilità'],
+ ['racks','Deposito e stoccaggio','Deposito, movimentazione e gestione delle scorte, con superfici dedicate a Mantova, Verona, Arezzo e Firenze.','',''],
+ ['picking','Logistica per e-commerce','Stoccaggio, picking, imballo e spedizione degli ordini del vostro shop, anche con confezioni personalizzate con il vostro marchio.','#lp-ecommerce','Logistica e-commerce'],
+ ['wide','Consulenza logistica','Analisi dei flussi, layout e organizzazione del magazzino per aumentarne la redditività. È anche il punto di partenza per i progetti più piccoli.','#lp-outsourcing','Parliamone'],
+ ['truck','Trasporti e servizi','Trasporti, data entry e pulizie industriali: un solo referente per tutto quello che gira intorno al magazzino.','','']];
+$('#svimg').innerHTML=SVC.map((v,i)=>`<img src="img/${v[0]}.webp" width="1200" height="900" alt="${esc(ALT[v[0]])}" loading="lazy" decoding="async"${i?'':' class="on"'}>`).join('')+'<figcaption class="cap">Rendering</figcaption>';
+$('#svl').innerHTML=SVC.map((v,i)=>`<li${i?'':' class="on"'}><button type="button" id="svb${i}" aria-expanded="${!i}" aria-controls="svd${i}"><span class="no">0${i+1}</span><b>${esc(v[1])}</b><i aria-hidden="true"></i></button><div class="svd" id="svd${i}" role="region" aria-labelledby="svb${i}"${i?' inert':''}><div><img class="thumb" src="img/${v[0]}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><p>${esc(v[2])}</p>${v[3]?`<a href="${v[3]}">${esc(v[4])} →</a>`:''}</div></div></li>`).join('');
+$('#svl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ix=+b.id.slice(3);
+ [...$('#svl').children].forEach((li,i)=>{const on=i===ix;li.classList.toggle('on',on);li.querySelector('button').setAttribute('aria-expanded',String(on));li.querySelector('.svd').inert=!on});
+ $('#svimg').querySelectorAll('img').forEach((im,i)=>im.classList.toggle('on',i===ix))});
+const SEC=[['Food & Beverage','Lotti, scadenze e picchi stagionali','#lp-food'],['Abbigliamento e fashion','Collezioni, resi e capi appesi',''],['Arredamento','Colli voluminosi e consegne',''],['Cosmetica','Tante referenze, confezioni curate',''],['E-commerce','Ordini singoli, spedizioni rapide','#lp-ecommerce'],['Logistica di produzione','Materie prime e rifornimento delle linee','']];
+$('#sxl').innerHTML=SEC.map(v=>`<li>${v[2]?`<a href="${v[2]}">`:'<div>'}<b>${esc(v[0])}</b><span>${esc(v[1])}</span>${v[2]?'<em>Pagina dedicata →</em></a>':'</div>'}</li>`).join('');
+{const AR=[['Mantova',14500,'14.500 m²'],['Verona',9000,'6.000 + 3.000 m²'],['Arezzo',2000,'2.000 m²'],['Firenze',1500,'1.500 m²']],el=$('#areas');
+ el.innerHTML=AR.map(a=>`<div><b>${a[0]}</b><i style="--v:${(a[1]/14500).toFixed(3)}"></i><em>${a[2]}</em></div>`).join('');
+ if(!RM){el.classList.add('pre');const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){el.classList.remove('pre');o.disconnect()}},{threshold:.5});o.observe(el)}}

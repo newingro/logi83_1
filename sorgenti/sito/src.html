@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo sito Logi83</title>
+<meta name="claude:search" content="Prototipo di sito per un'azienda di logistica in outsourcing, con home e quattro landing page per le campagne. In home una sequenza di immagini renderizzate di un magazzino, guidata dallo scorrimento, segue un pallet dal ricevimento alla spedizione; seguono numeri, servizi, settori, sedi e risultati. Le landing hanno moduli a passi che qualificano e smistano il contatto. Mockup di sito web, scroll storytelling, landing page di lead generation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="f/d/000.webp" media="(min-width:701px) and (min-aspect-ratio:3/4)">
+<link rel="preload" as="image" href="f/m/000.webp" media="(max-width:700px), (max-aspect-ratio:3/4)">
+<style>
+/* VOICE corporate logistics website: confident, concrete, numbers first
+   IDEA a cutaway 3D warehouse diorama: the visitor follows one pallet from dock to dock
+   PICTURE path-traced warehouse frames (rendered offline) scrubbed by scroll on the home; stills of the same scene on the sections and landing pages
+   COLOUR Logi83 blue #0f7dc2 leads, deep blue #0a3a5c bands, white ground; rack orange and kraft live only in the 3D
+   TYPE Outfit 600 headings + Inter text
+   LAYOUT home: header, 3D story with cards at left, brief with numbers, services, sectors, network, proof, routes, footer; landing: hero + still, form, proof, steps, FAQ */
+:root{color-scheme:light;--bg:#fff;--ink:#0f1c27;--mut:#52616d;--line:#dbe4ea;--panel:#f2f6f9;--blue:#0f7dc2;--blue2:#0a5f96;--navy:#0a3a5c;--yel:#f2b705;--ok:#127a4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--blue2)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band{padding-block:clamp(48px,7vw,96px)}
+.h2{font-size:clamp(30px,3.6vw,44px)}
+.intro{color:var(--mut);font-size:17px;max-width:60ch;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;font-size:16px;text-decoration:none}
+.btn:hover{background:var(--blue2);border-color:var(--blue2)}
+.btn.ghost{background:rgba(255,255,255,.9);color:var(--blue2)}
+.btn.ghost:hover{background:rgba(15,125,194,.08)}
+.btn.white{background:#fff;color:var(--navy);border-color:#fff}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+/* prototype bar */
+.proto{background:#111a21;color:#e8eef3;font-size:12.5px}
+.pw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px max(5vw,16px)}
+.pt{opacity:.85}
+.pr{display:flex;flex-wrap:wrap;gap:4px}
+.pr a{color:#e8eef3;text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid #33424d;white-space:nowrap}
+.pr a.on{background:#e8eef3;color:#111a21;border-color:#e8eef3}
+.pnt{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap}
+.src{padding:0 max(5vw,16px) 8px;color:#f2d36b}
+.src:empty{display:none}
+.pn{display:inline-block;font:500 13px/1.4 Inter,sans-serif;background:#fff6d6;color:#5b4500;border:1px dashed #d9a900;border-radius:8px;padding:6px 10px;margin-top:10px}
+body.nonotes .pn{display:none}
+/* site header */
+.sh{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.shw{display:flex;align-items:center;gap:20px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo svg{width:34px;height:34px;color:var(--blue)}
+.logo b{font:500 24px/1 Outfit,Inter,sans-serif;letter-spacing:.02em}
+.menu{display:flex;gap:4px;margin-left:auto}
+.menu button,.menu a{background:none;border:0;color:var(--ink);font-size:15px;font-weight:500;padding:10px 12px;border-radius:8px;text-decoration:none}
+.menu button:hover,.menu a:hover{background:var(--panel)}
+.sh .btn{min-height:42px;padding:0 16px;font-size:15px}
+.mtog{display:none;margin-left:auto;background:none;border:1.5px solid var(--line);border-radius:8px;min-height:42px;padding:0 12px;font-weight:600}
+.tel{margin-left:auto;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap}
+/* story */
+.story{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#dbe6ee}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lp3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.93),rgba(255,255,255,.75) 38%,rgba(255,255,255,0) 62%);pointer-events:none;opacity:var(--ov,1)}
+.tag{position:absolute;z-index:3;left:0;top:0;opacity:0;transform:translate(-50%,-100%);background:var(--navy);color:#fff;font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.tag::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--navy)}
+.rail{position:absolute;z-index:3;right:max(3vw,16px);top:50%;transform:translateY(-50%);display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.rail li{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:14px;font-weight:500;color:var(--mut);background:rgba(255,255,255,.86);padding:4px 6px 4px 12px;border-radius:999px}
+.rail li::after{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--mut);background:#fff;transition:background .3s,border-color .3s}
+.rail li.on{color:var(--navy);font-weight:600}
+.rail li.on::after{background:var(--blue);border-color:var(--blue)}
+.steps{position:relative;z-index:4;margin-top:-100svh;pointer-events:none}
+.step{height:100svh;display:flex;align-items:center;padding:84px max(5vw,16px) 24px}
+.step>*{pointer-events:auto}
+.hero h1{font-size:clamp(36px,5vw,62px);max-width:12.5em}
+.hero p{font-size:clamp(17px,1.5vw,19px);max-width:31em;margin:18px 0 26px;color:#2b3a46}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.card{max-width:430px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 26px;box-shadow:0 12px 32px rgba(10,58,92,.12)}
+.card h2{font-size:30px;margin-bottom:10px}
+.card p{color:#33434f}
+.card .fact{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+.card .fact b{display:block;font:600 28px/1.1 Outfit,Inter,sans-serif;color:var(--blue2)}
+.kicker{display:block;font-size:14px;font-weight:600;color:var(--blue2);margin-bottom:6px}
+/* home sections */
+.eyebrow{display:flex;align-items:center;gap:10px;font:600 13px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--blue2);margin-bottom:16px}
+.eyebrow::before{content:"";width:24px;height:2px;background:var(--yel);flex:none}
+.bh{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px clamp(24px,5vw,80px);align-items:end}
+.bh .h2{max-width:17em}
+.bh .intro{margin:0}
+.cap{position:absolute;left:14px;top:14px;z-index:2;background:rgba(255,255,255,.88);backdrop-filter:blur(6px);color:#33434f;font-size:12.5px;font-weight:500;padding:5px 10px;border-radius:999px}
+/* brief + numbers */
+.bimg{position:relative;margin:clamp(28px,4vw,48px) 0 0;border-radius:22px;overflow:hidden;aspect-ratio:21/9;background:#dfe6ea}
+.bimg img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;display:block}
+.stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:-64px clamp(12px,3vw,40px) 0;background:#fff;border-radius:18px;box-shadow:0 18px 48px rgba(10,58,92,.14);padding:6px}
+.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:18px 18px 16px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats dd{margin:0;display:flex;align-items:baseline;gap:4px;font:600 clamp(32px,3.3vw,46px)/1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--navy)}
+.stats dd small{font-size:.5em;font-weight:600;color:var(--blue)}
+.stats dt{font-size:14px;color:var(--mut);margin-top:8px}
+/* services */
+.svcs{background:var(--panel)}
+.svx{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:clamp(28px,4vw,48px);align-items:start}
+.svimg{position:sticky;top:92px;margin:0;border-radius:22px;overflow:hidden;aspect-ratio:4/3;background:#dfe6ea;box-shadow:0 18px 48px rgba(10,58,92,.12)}
+.svimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.035);transition:opacity .55s,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.svimg img.on{opacity:1;transform:none}
+.svl{list-style:none;margin:0;padding:0;border-top:1px solid #c6d3dd}
+.svl li{border-bottom:1px solid #c6d3dd}
+.svl button{display:grid;grid-template-columns:46px minmax(0,1fr) 32px;align-items:center;gap:10px;width:100%;padding:22px 2px;background:none;border:0;text-align:left;color:var(--ink)}
+.svl .no{font:600 15px/1 Outfit,Inter,sans-serif;color:var(--blue2);font-variant-numeric:tabular-nums}
+.svl b{font:600 clamp(21px,2.1vw,27px)/1.15 Outfit,Inter,sans-serif;letter-spacing:-.01em}
+.svl i{position:relative;width:32px;height:32px;border-radius:50%;border:1.5px solid #9fb3c2;transition:background .3s,border-color .3s,transform .35s}
+.svl i::before,.svl i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--navy)}
+.svl i::after{transform:rotate(90deg);transition:opacity .3s}
+.svl li.on i{background:var(--blue);border-color:var(--blue);transform:rotate(180deg)}
+.svl li.on i::before{background:#fff}.svl li.on i::after{opacity:0}
+.svl button:hover b{color:var(--blue2)}
+.svd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.7,.2,1)}
+.svd>div{overflow:hidden}
+.svl li.on .svd{grid-template-rows:1fr}
+.svd p{padding:0 0 10px 56px;color:#33434f;max-width:54ch}
+.svd a{display:inline-block;margin:0 0 24px 56px;font-weight:600;text-decoration:none}
+.svd .thumb{display:none}
+/* sectors */
+.dark{background:var(--navy);color:#fff}
+.dark .eyebrow{color:#8cc4ea}
+.dark .intro{color:#c3dcee}
+.dark .pn{margin-top:22px}
+.sx{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px clamp(28px,6vw,96px);align-items:start}
+.sxl{list-style:none;margin:0;padding:0;border-top:1px solid #2b5c83}
+.sxl li{border-bottom:1px solid #2b5c83}
+.sxl li>*{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:20px 6px;color:#fff;text-decoration:none;transition:background .25s,padding .25s}
+.sxl b{font:600 clamp(22px,2.3vw,30px)/1.15 Outfit,Inter,sans-serif;letter-spacing:-.01em}
+.sxl span{grid-column:1;color:#a9c9e0;font-size:15px}
+.sxl em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:600;font-size:14px;background:#fff;color:var(--navy);border-radius:999px;padding:9px 14px;white-space:nowrap;transition:background .25s}
+.sxl a:hover{background:rgba(255,255,255,.06);padding-inline:14px}
+.sxl a:hover em{background:var(--yel)}
+/* network */
+.net2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.map{background:#fff;border:1px solid var(--line);border-radius:22px;aspect-ratio:5/4;box-shadow:0 18px 48px rgba(10,58,92,.08)}
+.map svg{width:100%;height:100%;display:block}
+.mini{font:600 13px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:28px 0 14px}
+.areas{display:grid;gap:12px}
+.areas div{display:grid;grid-template-columns:76px minmax(0,1fr) 132px;gap:12px;align-items:center;font-size:15px}
+.areas b{font-weight:600}
+.areas i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--blue),#5bb0e6);width:calc(var(--v)*100%);transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.areas.pre i{transform:scaleX(0)}
+.areas em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mut);text-align:right;white-space:nowrap}
+.regs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.regs b{display:block;font-weight:600}
+.regs span{color:var(--mut);font-size:15px}
+/* proof */
+.proof2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-top:clamp(28px,4vw,48px)}
+.case2{display:flex;flex-direction:column;gap:12px;background:var(--navy);color:#fff;border-radius:22px;padding:clamp(24px,3.5vw,44px)}
+.case2 .eyebrow{color:#8cc4ea;margin-bottom:4px}
+.case2 .big{font:600 clamp(68px,8.5vw,116px)/.9 Outfit,Inter,sans-serif;letter-spacing:-.03em}
+.case2 h3{font-size:clamp(22px,2.2vw,28px)}
+.case2 p{color:#c3dcee;max-width:52ch}
+.idx{display:grid;gap:10px;margin-top:18px;padding-top:18px;border-top:1px solid #2b5c83}
+.idx div{display:grid;grid-template-columns:104px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:14px;color:#a9c9e0}
+.idx i{display:block;height:14px;border-radius:7px;background:#3a6f99;width:calc(var(--v)*100%)}
+.idx div+div i{background:var(--yel)}
+.idx em{font-style:normal;font-weight:600;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.certs2{display:grid;gap:20px;align-content:start}
+.certs2>div{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,32px)}
+.certs2 h3{font-size:22px;margin-bottom:6px}
+.certs2 p{color:var(--mut);font-size:15px;margin-bottom:16px}
+.lrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.lrow img{height:52px;width:auto;max-width:130px;object-fit:contain}
+.lrow.sm{margin-top:12px}
+.lrow.sm img{height:40px}
+/* routes */
+.rgrid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:clamp(28px,4vw,44px)}
+.rt{position:relative;isolation:isolate;display:flex;min-height:clamp(340px,34vw,440px);border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;background:var(--navy)}
+.rt img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.rt::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,26,42,.05) 25%,rgba(6,26,42,.88) 78%)}
+.rt.main::before{background:linear-gradient(180deg,rgba(8,62,104,.08) 20%,rgba(8,62,104,.94) 78%)}
+.rt>div{margin-top:auto;padding:clamp(20px,2.4vw,28px);display:flex;flex-direction:column;gap:8px}
+.rt b{font:600 clamp(22px,2.1vw,27px)/1.15 Outfit,Inter,sans-serif}
+.rt span{color:#dbe8f1}
+.rt em{align-self:flex-start;margin-top:8px;font-style:normal;font-weight:600;font-size:15px;background:#fff;color:var(--navy);border-radius:999px;padding:9px 15px;transition:background .25s}
+.rt:hover img{transform:scale(1.04)}
+.rt:hover em{background:var(--yel)}
+/* footer */
+.foot{background:#0b1620;color:#c7d3dc;font-size:15px}
+.fg{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px}
+.foot .logo{color:#fff}
+.foot a{color:#fff}
+.foot b{color:#fff;display:block;margin-bottom:6px}
+.fl{display:flex;flex-wrap:wrap;gap:2px 16px;margin-bottom:2px}
+.fl button{background:none;border:0;padding:0;color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.legal{border-top:1px solid #1f2f3c;margin-top:32px;padding-top:18px;font-size:13.5px;color:#93a4b1}
+/* landing */
+.lph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(32px,5vw,64px)}
+.lph h1{font-size:clamp(34px,4.4vw,54px)}
+.lph .sub{font-size:18px;color:#33434f;margin:16px 0 18px;max-width:34em}
+.ticks{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px}
+.ticks li{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.ticks li::before{content:"";flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+.lp3d{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#dfe6ea;box-shadow:0 18px 48px rgba(10,58,92,.12)}
+.lp3d .cap{top:auto;bottom:14px}
+.fsec{background:var(--panel)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.form{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px)}
+.fhd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:6px}
+.fhd h2{font-size:28px}
+.fhd span{font-size:14px;color:var(--mut);white-space:nowrap}
+.prog{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;margin:12px 0 22px}
+.prog i{height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--blue)}
+.fld{margin-bottom:18px}
+.fld>label,.fld>.lb{display:block;font-weight:600;margin-bottom:8px}
+.fld input[type=text],.fld input[type=email],.fld input[type=tel],.fld select{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(15,125,194,.25)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;line-height:1.3;background:#fff}
+.seg input:checked+span{border-color:var(--blue);background:rgba(15,125,194,.09);font-weight:600}
+.seg input:focus-visible+span{outline:3px solid rgba(15,125,194,.45);outline-offset:2px}
+.priv{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.priv input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.err{display:none;color:#b42318;font-size:14px;margin-top:6px}
+.fld.bad .err{display:block}
+.fld.bad input,.fld.bad select{border-color:#b42318}
+.fnav{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.fnote{font-size:13.5px;color:var(--mut);margin-top:14px}
+.side{display:grid;gap:14px}
+.side .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.side h3{font-size:20px;margin-bottom:8px}
+.side ol{margin:0;padding-left:20px;color:#33434f;display:grid;gap:6px}
+.res h2{font-size:30px;margin-bottom:10px}
+.res .badge{display:inline-block;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;margin-bottom:12px}
+.b-a{background:#dff3e8;color:#0c5c37}.b-b{background:#e3f0fa;color:#0a4f7c}.b-c{background:#fff1d0;color:#6b4d00}.b-h{background:#ece8fb;color:#3f2f86}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.slots button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:500}
+.slots button.on{border-color:var(--blue);background:rgba(15,125,194,.09);font-weight:600}
+.back{margin-top:18px;background:#0f1c27;color:#dbe6ee;border-radius:12px;padding:14px 16px;font-size:13.5px}
+.back b{color:#fff;display:block;margin-bottom:6px}
+.back dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.back dt{color:#8fa5b5}.back dd{margin:0;overflow-wrap:anywhere}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.why div{border-top:3px solid var(--blue);padding-top:14px}
+.why h3{font-size:21px;margin-bottom:6px}
+.why p{color:var(--mut)}
+.hsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px;counter-reset:s}
+.hsteps div{background:var(--panel);border-radius:16px;padding:20px}
+.hsteps b{display:block;font:600 21px/1.2 Outfit,Inter,sans-serif;margin-bottom:6px}
+.hsteps p{color:var(--mut)}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;padding:22px 0;border-block:1px solid var(--line)}
+.strip .n2 b{display:block;font:600 30px/1 Outfit,Inter,sans-serif}
+.strip .n2 span{font-size:14px;color:var(--mut)}
+.strip .lrow{margin-left:auto}
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{font-weight:600;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font-size:24px;line-height:1;color:var(--blue)}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--mut);margin-top:10px;max-width:68ch}
+.lfoot{background:#0b1620;color:#93a4b1;font-size:13.5px;padding:22px 0}
+.lfoot a{color:#fff}
+[hidden]{display:none!important}
+[id]{scroll-margin-top:76px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats div:nth-child(3n+1){border-left:0}.stats div:nth-child(n+4){border-top:1px solid var(--line)}.rgrid2{grid-template-columns:1fr 1fr}.rt.main{grid-column:1/-1}}
+@media(max-width:900px){.menu{display:none}.mtog{display:block}.menu.open{display:grid;position:absolute;top:68px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px 16px}.shw>.btn{display:none}.why,.hsteps{grid-template-columns:1fr}.bh,.svx,.sx,.net2,.proof2,.fgrid,.lph{grid-template-columns:1fr}.fg{grid-template-columns:1fr}.rail{display:none}.strip .lrow{margin-left:0}.svimg{display:none}.svd .thumb{display:block;width:calc(100% - 56px);height:auto;margin:4px 0 14px 56px;aspect-ratio:16/10;object-fit:cover;border-radius:14px}.bimg{aspect-ratio:16/9}}
+@media(max-width:700px){.stage::after{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.4) 46%,rgba(255,255,255,0) 66%)}.step{align-items:flex-end;padding-bottom:28px}.step.hero{align-items:flex-start;padding-top:96px}.card{padding:18px 20px}.card h2{font-size:25px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:-40px 8px 0}.stats div{padding:14px 14px 12px}.stats div:nth-child(3n+1){border-left:1px solid var(--line)}.stats div:nth-child(odd){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}.bimg{aspect-ratio:4/3}.regs{grid-template-columns:1fr}.lp3d{aspect-ratio:16/11}.rgrid2{grid-template-columns:1fr}.svl button{grid-template-columns:36px minmax(0,1fr) 32px;padding:18px 0}.svd p,.svd a{margin-left:46px;padding-left:0}.svd .thumb{width:calc(100% - 46px);margin-left:46px}.areas div{grid-template-columns:70px minmax(0,1fr) auto}.idx div{grid-template-columns:88px minmax(0,1fr) 36px}}
+@media(prefers-reduced-motion:reduce){.tag,.rail li::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="proto">
+ <div class="pw"><span class="pt">Prototipo di design, non pubblicato. Testi e numeri da validare con Logi83.</span>
+  <nav class="pr" aria-label="Pagine del prototipo"><a href="#home" data-r="home">Home</a><a href="#lp-outsourcing" data-r="lp-outsourcing">LP Outsourcing</a><a href="#lp-food" data-r="lp-food">LP Food &amp; Beverage</a><a href="#lp-ecommerce" data-r="lp-ecommerce">LP E-commerce</a><a href="#lp-lavora" data-r="lp-lavora">LP Lavora con noi</a></nav>
+  <label class="pnt"><input type="checkbox" id="notes" checked> Note</label></div>
+ <div class="src" id="src"></div>
+</div>
+
+<div id="r-home">
+<header class="sh"><div class="wrap shw">
+ <a class="logo" href="#home" aria-label="Logi83, home"><svg viewBox="100 153 386 380" aria-hidden="true"><path fill="currentColor" d="M265 153 289 195 173 397H220L196 440H100Z"/><path fill="currentColor" d="M321 245 345 287 229 489H461L486 532H156Z"/></svg><b>LOGI83</b></a>
+ <nav class="menu" id="menu" aria-label="Menu principale"><button data-go="servizi">Servizi</button><button data-go="settori">Settori</button><button data-go="sedi">Sedi</button><a href="#lp-lavora">Lavora con noi</a></nav>
+ <button class="mtog" id="mtog" aria-expanded="false" aria-controls="menu">Menu</button>
+ <a class="btn" href="#lp-outsourcing">Richiedi un'analisi</a>
+</div></header>
+
+<section class="story" id="story" aria-label="Come lavoriamo: il viaggio di un pallet">
+ <div class="stage" id="stage"><div class="tag" id="tag">Il vostro pallet</div>
+  <ol class="rail" id="rail"><li>Ricevimento</li><li>Stoccaggio</li><li>Picking</li><li>Spedizione</li></ol></div>
+ <div class="steps">
+  <div class="step hero"><div>
+   <h1>Esternalizzate il magazzino a chi ne gestisce più di 50 in Italia</h1>
+   <p>Logistica in outsourcing, facchinaggio e trasporti dal 2007. Un servizio misurato su oltre 30 KPI e certificato ISO 9001.</p>
+   <div class="ctas"><a class="btn" href="#lp-outsourcing">Richiedi un'analisi di fattibilità</a><button class="btn ghost" data-go="s1">Seguite il pallet ↓</button></div>
+   <span class="pn">Prototipo: scorrete, la sequenza renderizzata segue un pallet dal ricevimento alla spedizione.</span>
+  </div></div>
+  <div class="step" id="s1"><div class="card"><span class="kicker">Ricevimento</span><h2>La merce arriva, noi la prendiamo in carico</h2><p>Scarichiamo, controlliamo e registriamo ogni pallet in ingresso. Ogni movimento entra nel vostro WMS e nei report della commessa.</p></div></div>
+  <div class="step"><div class="card"><span class="kicker">Stoccaggio</span><h2>Ogni pallet ha il suo posto</h2><p>Le ubicazioni seguono la rotazione degli articoli, per accorciare percorsi e tempi di prelievo.</p><div class="fact"><b>+33%</b>di efficienza operativa in 12 mesi in un'azienda produttiva, con la segmentazione ABC-FMR del magazzino.</div></div></div>
+  <div class="step"><div class="card"><span class="kicker">Picking</span><h2>Ordini preparati e controllati</h2><p>Preleviamo, controlliamo e imballiamo gli ordini. Per l'e-commerce anche confezioni personalizzate con il vostro marchio.</p></div></div>
+  <div class="step"><div class="card"><span class="kicker">Spedizione</span><h2>Caricato, spedito, misurato</h2><p>Carichiamo e spediamo. Persone, mezzi e oltre 30 KPI della commessa restano sotto controllo ogni giorno.</p><div class="ctas" style="margin-top:18px"><a class="btn" href="#lp-outsourcing">Richiedi un'analisi</a></div></div></div>
+  <div class="step" aria-hidden="true"></div>
+ </div>
+</section>
+
+<section class="band brief" aria-labelledby="brief-h"><div class="wrap">
+ <div class="bh">
+  <div><span class="eyebrow">Logi83, dal 2007</span><h2 class="h2" id="brief-h">Gestiamo magazzini per conto dei nostri clienti. Oggi sono più di 50.</h2></div>
+  <p class="intro">Lavoriamo nei vostri spazi o nei nostri depositi, con persone formate, processi condivisi e indicatori concordati commessa per commessa.</p>
+ </div>
+ <figure class="bimg"><img src="img/wide.webp" width="1200" height="900" alt="%%ALT_wide%%" loading="lazy" decoding="async"><figcaption class="cap">Rendering di un magazzino tipo</figcaption></figure>
+ <dl class="stats" aria-label="Logi83 in numeri">
+  <div><dt>Persone impiegate</dt><dd><b data-n="600">600</b></dd></div>
+  <div><dt>Mezzi</dt><dd><b data-n="450">450</b></dd></div>
+  <div><dt>Fatturato</dt><dd><b data-n="25">25</b><small>M€</small></dd></div>
+  <div><dt>Magazzini gestiti</dt><dd><b data-n="50">50</b><small>+</small></dd></div>
+  <div><dt>KPI di magazzino</dt><dd><b data-n="30">30</b><small>+</small></dd></div>
+  <div><dt>Sedi</dt><dd><b data-n="15">15</b></dd></div>
+ </dl>
+</div></section>
+
+<section class="band svcs" id="servizi" aria-labelledby="svc-h"><div class="wrap">
+ <div class="bh">
+  <div><span class="eyebrow">Servizi</span><h2 class="h2" id="svc-h">Un solo partner, dal ricevimento alla consegna</h2></div>
+  <p class="intro">Potete affidarci tutto il magazzino o una parte del lavoro. In entrambi i casi misuriamo il servizio con gli stessi indicatori.</p>
+ </div>
+ <div class="svx">
+  <figure class="svimg" id="svimg"></figure>
+  <ol class="svl" id="svl"></ol>
+ </div>
+ <span class="pn">Le immagini sono rendering 3D di un magazzino tipo. Nel sito vero vanno affiancate da foto delle sedi Logi83.</span>
+</div></section>
+
+<section class="band dark" id="settori" aria-labelledby="sx-h"><div class="wrap sx">
+ <div>
+  <span class="eyebrow">Settori</span>
+  <h2 class="h2" id="sx-h">Ogni filiera ha i suoi ritmi</h2>
+  <p class="intro">Lotti e scadenze, collezioni stagionali, colli fuori misura, migliaia di referenze. Organizziamo il magazzino intorno a come lavora il vostro settore.</p>
+  <span class="pn">Food &amp; Beverage ed E-commerce hanno una pagina dedicata, collegata alle campagne.</span>
+ </div>
+ <ul class="sxl" id="sxl"></ul>
+</div></section>
+
+<section class="band" id="sedi" aria-labelledby="net-h"><div class="wrap net2">
+ <div class="map" id="map"></div>
+ <div>
+  <span class="eyebrow">Sedi</span>
+  <h2 class="h2" id="net-h">15 sedi tra Tirreno e Adriatico</h2>
+  <p class="intro">La sede è a Prato. Magazzini e commesse in Toscana, Liguria, Emilia-Romagna, Lombardia, Veneto e Marche.</p>
+  <h3 class="mini">Superfici dedicate</h3>
+  <div class="areas" id="areas"></div>
+  <div class="regs">
+   <div><b>Toscana</b><span>Prato, Firenze, Arezzo, Grosseto, Livorno, Pisa, Pistoia, Siena</span></div>
+   <div><b>Marche</b><span>Pesaro, Urbino, Tolentino</span></div>
+   <div><b>Veneto e Lombardia</b><span>Verona, Mantova</span></div>
+   <div><b>Emilia-Romagna e Liguria</b><span>Modena, La Spezia</span></div>
+  </div>
+  <span class="pn">Da confermare: Logi83 indica «5 regioni servite», ma le sedi elencate sono in 6 regioni.</span>
+ </div>
+</div></section>
+
+<section class="band svcs" aria-labelledby="pf-h"><div class="wrap">
+ <div class="bh">
+  <div><span class="eyebrow">Risultati e garanzie</span><h2 class="h2" id="pf-h">Misuriamo quello che facciamo</h2></div>
+  <p class="intro">Ogni commessa ha i suoi indicatori e i suoi report. Il sistema di gestione per la qualità è certificato.</p>
+ </div>
+ <div class="proof2">
+  <div class="case2">
+   <span class="eyebrow">Caso cliente</span>
+   <b class="big">+33%</b>
+   <h3>di efficienza operativa in 12 mesi</h3>
+   <p>Azienda produttiva con materie prime elettriche, elettroniche e meccaniche. Abbiamo riorganizzato il magazzino con la segmentazione ABC-FMR, che classifica gli articoli per valore e frequenza di movimento.</p>
+   <div class="idx" role="img" aria-label="Indice di efficienza operativa: 100 all'avvio, 133 dopo 12 mesi">
+    <div><span>Avvio</span><i style="--v:.752"></i><em>100</em></div>
+    <div><span>Dopo 12 mesi</span><i style="--v:1"></i><em>133</em></div>
+   </div>
+  </div>
+  <div class="certs2">
+   <div><h3>UNI EN ISO 9001:2015</h3><p>Sistema di gestione per la qualità certificato da Bureau Veritas, con accreditamento Accredia.</p>
+    <div class="lrow"><img src="%%bv%%" alt="ISO 9001 Bureau Veritas Certification"><img src="%%accredia%%" alt="Accredia"><img src="%%confindustria%%" alt="Confindustria Firenze"></div></div>
+   <div><h3>Partner</h3><div class="lrow sm"><img src="%%strategia%%" alt="Strategia Futura"><img src="%%skills%%" alt="Skills Società Cooperativa"><img src="%%spazio%%" alt="Spazio Società Cooperativa"></div></div>
+  </div>
+ </div>
+ <span class="pn">Qui andranno 2 o 3 testimonianze di clienti, quando Logi83 le avrà raccolte.</span>
+</div></section>
+
+<section class="band" aria-labelledby="rt-h"><div class="wrap">
+ <div class="bh"><div><span class="eyebrow">Iniziamo</span><h2 class="h2" id="rt-h">Da dove partiamo?</h2></div></div>
+ <div class="rgrid2">
+  <a class="rt main" href="#lp-outsourcing"><img src="img/forklift.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><div><b>Ho un magazzino da esternalizzare</b><span>Analisi di fattibilità gratuita: volumi, spazi, costi e tempi.</span><em>Richiedi l'analisi →</em></div></a>
+  <a class="rt" href="#lp-ecommerce"><img src="img/picking.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><div><b>Vendo online</b><span>Stoccaggio, picking, imballo e spedizione degli ordini del vostro shop.</span><em>Logistica e-commerce →</em></div></a>
+  <a class="rt" href="#lp-lavora"><img src="img/people.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><div><b>Cerco lavoro</b><span>Magazzinieri, carrellisti e addetti al picking nelle nostre sedi.</span><em>Lavora con noi →</em></div></a>
+ </div>
+</div></section>
+
+<footer class="foot band"><div class="wrap">
+ <div class="fg">
+  <div><a class="logo" href="#home"><svg viewBox="100 153 386 380" aria-hidden="true" style="color:#4aa3dd"><path fill="currentColor" d="M265 153 289 195 173 397H220L196 440H100Z"/><path fill="currentColor" d="M321 245 345 287 229 489H461L486 532H156Z"/></svg><b>LOGI83</b></a><p style="margin-top:12px">Progettiamo efficienza, insieme.</p></div>
+  <div><b>Contatti</b><p>Telefono +39 0574 19 40340<br>info@logi83srl.it<br>Viale Montegrappa 306, 59100 Prato</p></div>
+  <div><b>Azienda</b><p class="fl"><button data-go="servizi">Servizi</button><button data-go="settori">Settori</button><button data-go="sedi">Sedi</button></p><p><a href="#lp-lavora">Lavora con noi</a><br><a href="https://www.iubenda.com/app/privacy-policy/7855354/legal">Privacy Policy</a></p></div>
+ </div>
+ <p class="legal">LOGI 83 – Servizi Outsourcing S.r.l. · C.F. e P.IVA 05800990482 · PEC logi83@legalmail.it · REA PO-532866 · Cap. Soc. € 94.000 i.v.</p>
+</div></footer>
+</div>
+
+<div id="r-lp" hidden></div>
+
+<script>
+{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOB=matchMedia('(max-width: 700px)').matches;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MARK='<svg viewBox="100 153 386 380" aria-hidden="true"><path fill="currentColor" d="M265 153 289 195 173 397H220L196 440H100Z"/><path fill="currentColor" d="M321 245 345 287 229 489H461L486 532H156Z"/></svg>';
+const LOGOS={bv:'%%bv%%',accredia:'%%accredia%%',confindustria:'%%confindustria%%'};
+const ALT=%%ALT%%;
+
+/* ---------- pre-rendered scroll sequence (Cycles frames, scrubbed by scroll) ---------- */
+const SEQ={d:{n:121,dir:'f/d/',w:1440,h:810,ox:.66,T:%%TAGS_D%%},m:{n:91,dir:'f/m/',w:720,h:1280,ox:.5,T:%%TAGS_M%%}};
+const stage=$('#stage'),tag=$('#tag'),rail=[...document.querySelectorAll('#rail li')];
+const cv=document.createElement('canvas');cv.className='seq';cv.setAttribute('aria-hidden','true');stage.prepend(cv);
+const cx=cv.getContext('2d');
+let SQ=null,IM=[],fS=-1,drawn=-2,dirty=true,cw=0,ch=0,dpr=1,last=performance.now();
+function pad(i){return String(i).padStart(3,'0')}
+function pickSeq(){const k=(innerWidth<=700||innerWidth/innerHeight<.75)?'m':'d';if(SQ&&SQ.k===k)return;
+ SQ=Object.assign({k},SEQ[k]);IM=new Array(SQ.n).fill(null);fS=-1;dirty=true;
+ const ord=[],seen=new Set(),add=i=>{if(i>=0&&i<SQ.n&&!seen.has(i)){seen.add(i);ord.push(i)}};
+ add(0);for(const st of[24,12,6,3,2,1])for(let i=0;i<SQ.n;i+=st)add(i);add(SQ.n-1);
+ const key=SQ.k;let q=0,act=0;
+ const next=()=>{while(act<4&&q<ord.length){const i=ord[q++],im=new Image();act++;im.decoding='async';
+  im.onload=()=>{act--;if(SQ.k!==key)return;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{IM[i]=im;dirty=true});next()};
+  im.onerror=()=>{act--;next()};im.src=SQ.dir+pad(i)+'.webp'}};
+ next()}
+function fit(){const r=stage.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(w&&h&&(w!==cw||h!==ch)){cw=cv.width=w;ch=cv.height=h;dirty=true}}
+function cover(){const s=Math.max(cw/SQ.w,ch/SQ.h),dw=SQ.w*s,dh=SQ.h*s;return{dx:(cw-dw)*SQ.ox,dy:(ch-dh)*.5,dw,dh}}
+function near(f){let a=Math.floor(f),b=Math.ceil(f);while(a>=0&&!IM[a])a--;while(b<SQ.n&&!IM[b])b++;return[a,b<SQ.n?b:-1]}
+function storyU(){const st=$('#story'),r=st.getBoundingClientRect(),tot=r.height-innerHeight;return Math.min(1,Math.max(0,-r.top/(tot||1)))}
+function draw(f,u){const[a,b]=near(f),c=cover();if(a<0&&b<0){cx.clearRect(0,0,cw,ch);tag.style.opacity=0;return}
+ const A=a<0?b:a,B=b<0?A:b,k=B===A?0:(f-A)/(B-A);
+ cx.globalAlpha=1;cx.drawImage(IM[A],c.dx,c.dy,c.dw,c.dh);if(k>.004){cx.globalAlpha=k;cx.drawImage(IM[B],c.dx,c.dy,c.dw,c.dh);cx.globalAlpha=1}
+ const ta=SQ.T[A],tb=SQ.T[B],L=(i)=>ta[i]+(tb[i]-ta[i])*k,x=(c.dx+L(0)*c.dw)/dpr,y=(c.dy+L(1)*c.dh)/dpr,W=cw/dpr;
+ const ok=ta[2]>0&&tb[2]>0&&L(0)>.025&&L(0)<.975&&L(1)<.95&&y>(innerWidth<=700?92:80)&&x>24&&x<W-24&&u>.067&&u<.772;
+ if(ok){tag.style.opacity=1;tag.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}else tag.style.opacity=0}
+let lu=-1,lt=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(cur!=='home'||document.hidden||!SQ)return;const r=stage.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+ const u=storyU();if(u!==lu){lu=u;lt=now}let tgt=u*(SQ.n-1);if(now-lt>140)tgt=Math.round(tgt);fS=(fS<0||RM||window.__snap)?tgt:fS+(tgt-fS)*(1-Math.exp(-dt*7));if(Math.abs(tgt-fS)<.002)fS=tgt;
+ stage.style.setProperty('--ov',String(Math.max(0,1-u/.1)));
+ rail.forEach((li,i)=>li.classList.toggle('on',u>=[.1,.3,.5,.7][i]&&u<[.3,.5,.7,1.01][i]));
+ if(dirty||Math.abs(fS-drawn)>.0015){dirty=false;drawn=fS;draw(fS,u)}}
+addEventListener('resize',()=>{pickSeq();fit()});
+new ResizeObserver(fit).observe(stage);
+pickSeq();fit();requestAnimationFrame(frame);
+
+/* ---------- home content ---------- */
+const SVC=[['forklift','Logistica in outsourcing','Gestiamo il vostro magazzino con persone nostre, processi condivisi e KPI concordati con voi. Facchinaggio compreso.','#lp-outsourcing','Richiedi un\'analisi di fattibilità'],
+ ['racks','Deposito e stoccaggio','Deposito, movimentazione e gestione delle scorte, con superfici dedicate a Mantova, Verona, Arezzo e Firenze.','',''],
+ ['picking','Logistica per e-commerce','Stoccaggio, picking, imballo e spedizione degli ordini del vostro shop, anche con confezioni personalizzate con il vostro marchio.','#lp-ecommerce','Logistica e-commerce'],
+ ['wide','Consulenza logistica','Analisi dei flussi, layout e organizzazione del magazzino per aumentarne la redditività. È anche il punto di partenza per i progetti più piccoli.','#lp-outsourcing','Parliamone'],
+ ['truck','Trasporti e servizi','Trasporti, data entry e pulizie industriali: un solo referente per tutto quello che gira intorno al magazzino.','','']];
+$('#svimg').innerHTML=SVC.map((v,i)=>`<img src="img/${v[0]}.webp" width="1200" height="900" alt="${esc(ALT[v[0]])}" loading="lazy" decoding="async"${i?'':' class="on"'}>`).join('')+'<figcaption class="cap">Rendering</figcaption>';
+$('#svl').innerHTML=SVC.map((v,i)=>`<li${i?'':' class="on"'}><button type="button" id="svb${i}" aria-expanded="${!i}" aria-controls="svd${i}"><span class="no">0${i+1}</span><b>${esc(v[1])}</b><i aria-hidden="true"></i></button><div class="svd" id="svd${i}" role="region" aria-labelledby="svb${i}"${i?' inert':''}><div><img class="thumb" src="img/${v[0]}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><p>${esc(v[2])}</p>${v[3]?`<a href="${v[3]}">${esc(v[4])} →</a>`:''}</div></div></li>`).join('');
+$('#svl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ix=+b.id.slice(3);
+ [...$('#svl').children].forEach((li,i)=>{const on=i===ix;li.classList.toggle('on',on);li.querySelector('button').setAttribute('aria-expanded',String(on));li.querySelector('.svd').inert=!on});
+ $('#svimg').querySelectorAll('img').forEach((im,i)=>im.classList.toggle('on',i===ix))});
+const SEC=[['Food & Beverage','Lotti, scadenze e picchi stagionali','#lp-food'],['Abbigliamento e fashion','Collezioni, resi e capi appesi',''],['Arredamento','Colli voluminosi e consegne',''],['Cosmetica','Tante referenze, confezioni curate',''],['E-commerce','Ordini singoli, spedizioni rapide','#lp-ecommerce'],['Logistica di produzione','Materie prime e rifornimento delle linee','']];
+$('#sxl').innerHTML=SEC.map(v=>`<li>${v[2]?`<a href="${v[2]}">`:'<div>'}<b>${esc(v[0])}</b><span>${esc(v[1])}</span>${v[2]?'<em>Pagina dedicata →</em></a>':'</div>'}</li>`).join('');
+{const AR=[['Mantova',14500,'14.500 m²'],['Verona',9000,'6.000 + 3.000 m²'],['Arezzo',2000,'2.000 m²'],['Firenze',1500,'1.500 m²']],el=$('#areas');
+ el.innerHTML=AR.map(a=>`<div><b>${a[0]}</b><i style="--v:${(a[1]/14500).toFixed(3)}"></i><em>${a[2]}</em></div>`).join('');
+ if(!RM){el.classList.add('pre');const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){el.classList.remove('pre');o.disconnect()}},{threshold:.5});o.observe(el)}}
+/* map */
+{const P=[['Prato',43.88,11.10,1,'r'],['Verona',45.44,10.99,1,'r'],['Mantova',45.16,10.79,1,'l'],['Modena',44.65,10.93,1,'r'],['La Spezia',44.10,9.82,1,'b'],['Pistoia',43.93,10.92,0],['Firenze',43.77,11.25,0],['Pisa',43.72,10.40,0],['Livorno',43.55,10.31,1,'l'],['Arezzo',43.46,11.88,1,'r'],['Siena',43.32,11.33,0],['Grosseto',42.76,11.11,1,'r'],['Pesaro',43.91,12.91,1,'r'],['Urbino',43.73,12.64,0],['Tolentino',43.21,13.28,1,'b']];
+ const xy=c=>[60+(c[2]-9.7)*.724*72,26+(45.6-c[1])*72],hub=xy(P[0]);let s='<defs><pattern id="dt" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#c9d6e0"/></pattern></defs><rect width="320" height="256" fill="url(#dt)"/>';
+ P.forEach((c,i)=>{if(!i||!c[3])return;const[x,y]=xy(c),mx=(hub[0]+x)/2,my=(hub[1]+y)/2,dx=x-hub[0],dy=y-hub[1],L=Math.hypot(dx,dy)||1,k=Math.min(20,L*.25);s+=`<path id="mr${i}" d="M${hub[0].toFixed(1)} ${hub[1].toFixed(1)}Q${(mx-dy/L*k).toFixed(1)} ${(my+dx/L*k).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#0f7dc2" stroke-opacity=".4" stroke-width="1.4"/>`+(RM?'':`<circle r="3" fill="#f2b705" stroke="#8a6500" stroke-width=".6"><animateMotion dur="${(3+(i%4)*.7).toFixed(1)}s" begin="-${(i*.5).toFixed(1)}s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#mr${i}" xlink:href="#mr${i}"/></animateMotion></circle>`)});
+ P.forEach((c,i)=>{const[x,y]=xy(c);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${!i?6:c[3]?3.4:2.4}" fill="${!i?'#0f7dc2':c[3]?'#0a5f96':'#7fb7dc'}"${!i?' stroke="#fff" stroke-width="2"':''}/>`;
+  if(c[3]){const a=c[4],lx=a==='l'?x-7:a==='b'?x:x+7,ly=a==='b'?y+15:y+4;s+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${a==='l'?'end':a==='b'?'middle':'start'}" style="font:${!i?600:500} 11.5px Inter,sans-serif;fill:#0f1c27;paint-order:stroke;stroke:#fff;stroke-width:3px">${c[0]}</text>`}});
+ $('#map').innerHTML=`<svg viewBox="0 0 320 256" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mappa delle sedi Logi83 collegate a Prato">${s}</svg>`;}
+/* counters */
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);if(RM)return;const el=e.target,n=+el.dataset.n,u=el.dataset.u||'',t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1400),v=Math.round(n*(1-(1-k)**3));el.textContent=v+u;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}),{threshold:.6});
+document.querySelectorAll('[data-n]').forEach(el=>cio.observe(el));
+/* menu + in-page scroll */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){t.scrollIntoView({behavior:RM?'auto':'smooth'});$('#menu').classList.remove('open');$('#mtog').setAttribute('aria-expanded','false')}});
+$('#mtog').addEventListener('click',()=>{const o=$('#menu').classList.toggle('open');$('#mtog').setAttribute('aria-expanded',String(o))});
+$('#notes').addEventListener('change',e=>document.body.classList.toggle('nonotes',!e.target.checked));
+
+/* ---------- landing pages ---------- */
+const CONTACT=[{id:'nome',l:'Nome e cognome',t:'text',req:1,ac:'name'},{id:'azienda',l:'Azienda',t:'text',req:1,ac:'organization'},{id:'ruolo',l:'Ruolo',t:'text',ac:'organization-title'},{id:'email',l:'Email di lavoro',t:'email',req:1,ac:'email'},{id:'tel',l:'Telefono',t:'tel',ac:'tel'},{id:'privacy',t:'privacy',req:1}];
+const AREE=['Toscana','Veneto','Lombardia','Emilia-Romagna','Marche','Liguria','Altra regione'];
+const FORMS={
+ commessa:{title:'Analisi di fattibilità',steps:[
+  {t:'Il vostro magazzino',f:[{id:'settore',l:'Settore',t:'select',o:['Food & Beverage','Abbigliamento e fashion','Arredamento','Cosmetica','E-commerce','Produzione industriale','Altro'],req:1},{id:'merce',l:'Che merce gestite?',t:'text',ph:'Es. bevande in bottiglia, componenti elettrici'},{id:'area',l:'Dove serve il servizio?',t:'select',o:AREE,req:1}]},
+  {t:'Volumi e tempi',f:[{id:'pallet',l:'Pallet movimentati al mese',t:'seg',o:['Meno di 500','500–2.000','2.000–5.000','Oltre 5.000'],req:1},{id:'mq',l:'Spazio necessario',t:'seg',o:['Meno di 2.000 m²','2.000–5.000 m²','5.000–10.000 m²','Oltre 10.000 m²'],req:1},{id:'wms',l:'Avete un WMS attivo?',t:'seg',o:['Sì','No','In valutazione'],req:1},{id:'valore',l:'Valore annuo stimato del servizio',t:'seg',o:['Meno di 250.000 €','250.000–500.000 €','500.000 €–1 milione','Oltre 1 milione','Non so'],req:1},{id:'durata',l:'Durata del contratto che immaginate',t:'seg',o:['Meno di 1 anno','1–2 anni','Oltre 2 anni'],req:1},{id:'avvio',l:'Quando vorreste partire?',t:'seg',o:['Entro 3 mesi','3–6 mesi','6–12 mesi','Più avanti']}]},
+  {t:'I vostri contatti',f:CONTACT}],
+  route:a=>{const big=['500.000 €–1 milione','Oltre 1 milione'].includes(a.valore);if(big&&a.durata==='Oltre 2 anni'&&a.wms==='Sì')return'A';if(big||a.valore==='Non so')return'B';return'C'}},
+ ecommerce:{title:'Preventivo logistica e-commerce',steps:[
+  {t:'Il vostro shop',f:[{id:'piattaforma',l:'Piattaforma',t:'select',o:['Shopify','WooCommerce','Magento','PrestaShop','Altra'],req:1},{id:'categoria',l:'Cosa vendete?',t:'text',ph:'Es. cosmetici, abbigliamento, accessori'},{id:'area',l:'Da dove spedite oggi?',t:'select',o:AREE}]},
+  {t:'Ordini e servizi',f:[{id:'ordini',l:'Ordini al giorno',t:'seg',o:['Meno di 100','100–500','500–2.000','Oltre 2.000'],req:1},{id:'sku',l:'Articoli a catalogo',t:'seg',o:['Meno di 500','500–5.000','Oltre 5.000']},{id:'servizi',l:'Servizi che vi servono',t:'check',o:['Stoccaggio','Picking e imballo','Confezioni personalizzate','Gestione resi']},{id:'avvio',l:'Quando vorreste partire?',t:'seg',o:['Entro 3 mesi','3–6 mesi','Più avanti']}]},
+  {t:'I vostri contatti',f:CONTACT}],
+  route:a=>['500–2.000','Oltre 2.000'].includes(a.ordini)?'A':a.ordini==='100–500'?'B':'C'},
+ lavoro:{title:'Candidatura',steps:[
+  {t:'La posizione',f:[{id:'mansione',l:'Che lavoro cercate?',t:'seg',o:['Magazziniere','Carrellista','Addetto al picking','Impiegato logistico'],req:1},{id:'sede',l:'Sede preferita',t:'select',o:['Prato','Firenze','Arezzo','Verona','Mantova','Altra sede'],req:1},{id:'patentino',l:'Avete il patentino per il carrello elevatore?',t:'seg',o:['Sì','No'],req:1},{id:'turni',l:'Turni disponibili',t:'check',o:['Mattina','Pomeriggio','Notte']}]},
+  {t:'I vostri dati',f:[{id:'nome',l:'Nome e cognome',t:'text',req:1,ac:'name'},{id:'tel',l:'Telefono',t:'tel',req:1,ac:'tel'},{id:'email',l:'Email',t:'email',ac:'email'},{id:'cv',l:'Curriculum (facoltativo)',t:'file'},{id:'privacy',t:'privacy',req:1}]}],
+  route:()=>'H'}};
+const RES={
+ A:['b-a','In target','Il vostro progetto è in linea con il nostro modello di commessa','Un consulente vi chiama entro 24 ore lavorative. Se preferite, scegliete subito un orario per la call.','generate_lead','in_target','Commerciale','Nuove commesse, fase «Da chiamare entro 24 ore»'],
+ B:['b-b','Da approfondire','Grazie, ci servono ancora alcuni dati','Un consulente vi contatta per completare l\'analisi: volumi, valore e tempi della commessa.','generate_lead','da_qualificare','Commerciale','Nuove commesse, fase «Da qualificare»'],
+ C:['b-c','Sotto soglia','Per un progetto di questa dimensione vi proponiamo la consulenza','Vi inviamo la guida «Esternalizzare il magazzino: quando conviene». Un consulente valuta con voi un intervento mirato.','generate_lead','sotto_soglia','Consulenza logistica','Nurturing via email, guida inviata'],
+ H:['b-h','Candidatura','Candidatura ricevuta','La riceve l\'ufficio del personale della sede che avete scelto. Se il profilo è in linea vi chiamiamo per un colloquio.','candidatura','candidato','Ufficio del personale','Selezione, fase «Nuove candidature»']};
+const PROOF=`<div class="strip"><div class="n2"><b>600</b><span>Risorse impiegate</span></div><div class="n2"><b>450</b><span>Mezzi</span></div><div class="n2"><b>50+</b><span>Magazzini gestiti</span></div><div class="n2"><b>30+</b><span>KPI di magazzino</span></div><div class="lrow"><img src="${LOGOS.bv}" alt="ISO 9001 Bureau Veritas"><img src="${LOGOS.accredia}" alt="Accredia"><img src="${LOGOS.confindustria}" alt="Confindustria Firenze"></div></div>`;
+const FAQ_B2B=[['Qual è la dimensione minima di una commessa?','Il nostro modello di commessa parte da 500.000 € l\'anno, con una durata di almeno 2 anni e un WMS attivo. Per progetti più piccoli proponiamo la consulenza logistica.'],['Cosa vuol dire che il servizio è misurato su oltre 30 KPI?','Ogni commessa ha indicatori di magazzino concordati con voi, ad esempio produttività, precisione degli ordini e tempi di evasione, con report periodici.'],['Dovremo cambiare i nostri sistemi?','No. Lavoriamo con il vostro WMS e con i flussi che avete già, senza sostituirli.']];
+const LP={
+ 'lp-outsourcing':{src:'Traffico da Google Ads, ricerche «logistica in outsourcing» e «esternalizzare magazzino».',cam:'wide',form:'commessa',h1:'Esternalizzate il magazzino a chi ne gestisce più di 50 in Italia',sub:'Analisi di fattibilità gratuita: guardiamo volumi, spazi e processi e vi diciamo se e quanto conviene esternalizzare.',ticks:['600 persone e 450 mezzi al lavoro ogni giorno','Servizio misurato su oltre 30 KPI di magazzino','Certificazione UNI EN ISO 9001:2015'],cta:'Richiedi l\'analisi',
+  why:[['Costi chiari','Una commessa con KPI concordati e report periodici: sapete quanto costa ogni attività.'],['Persone formate','Personale dedicato alla vostra commessa, formato su sicurezza e processi.'],['Un solo referente','Magazzino, facchinaggio e trasporti con un unico interlocutore.']],
+  steps:[['Analisi','Raccogliamo volumi, flussi e costi attuali del vostro magazzino.'],['Progetto','Disegniamo organizzazione, organico e KPI della commessa.'],['Avvio','Partiamo con un piano di subentro e report periodici.']],faq:FAQ_B2B},
+ 'lp-food':{src:'Traffico da LinkedIn Ads, direttori supply chain e operations del Food & Beverage.',cam:'racks',form:'commessa',preset:{settore:'Food & Beverage'},h1:'Logistica alimentare in outsourcing, dal ricevimento alla spedizione',sub:'Deposito, picking e preparazione ordini per aziende Food & Beverage, con persone formate e un servizio misurato su oltre 30 KPI.',ticks:['Gestione per lotto e scadenza nel vostro WMS','Organico flessibile per picchi stagionali e promozioni','Report periodici sui KPI concordati'],cta:'Richiedi l\'analisi per il Food',
+  why:[['Lotti e scadenze','Prelievo guidato dal WMS per rispettare le scadenze e tracciare i lotti.'],['Picchi gestiti','Più persone nelle settimane di promozione, senza assumere.'],['Ordini precisi','Controlli in uscita e indicatori di precisione condivisi.']],
+  steps:[['Analisi','Studiamo referenze, stagionalità e flussi in entrata e uscita.'],['Progetto','Definiamo ubicazioni, organico per periodo e KPI.'],['Avvio','Subentro graduale e report periodici.']],faq:FAQ_B2B,note:'Contenuti di esempio per il settore: vanno validati con Logi83 (lotti, scadenze, eventuali requisiti igienico-sanitari).'},
+ 'lp-ecommerce':{src:'Traffico da Google Ads e Meta, brand che vendono online.',cam:'picking',form:'ecommerce',h1:'Logistica per e-commerce: gestiamo, personalizziamo e spediamo i vostri ordini',sub:'Dallo stoccaggio al pacco pronto per il corriere, collegati al vostro shop. Voi pensate a vendere.',ticks:['Stoccaggio, picking e imballo','Confezioni personalizzate con il vostro marchio','Gestione dei resi, se vi serve'],cta:'Chiedi un preventivo',
+  why:[['Collegati al vostro shop','Gli ordini arrivano in automatico dalla piattaforma e-commerce.'],['Pacchi che vi somigliano','Imballi e confezioni personalizzate per i vostri clienti.'],['Resi sotto controllo','Gestione dei resi e rimessa a stock.']],
+  steps:[['Integrazione','Colleghiamo lo shop e importiamo il catalogo.'],['Stoccaggio','Riceviamo e ubichiamo la merce.'],['Evasione','Prepariamo e spediamo gli ordini ogni giorno.']],faq:[['Con quali piattaforme lavorate?','Indicateci la vostra nel modulo: verifichiamo con voi il collegamento con lo shop e con il vostro gestionale.'],['Gestite anche i resi?','Sì, se vi serve: segnatelo tra i servizi nel modulo.']],note:'Piattaforme supportate, tempi di evasione e corrieri vanno confermati con Logi83.'},
+ 'lp-lavora':{src:'Traffico da Indeed e Meta, candidature per il magazzino.',cam:'forklift',form:'lavoro',h1:'Lavora in magazzino con Logi83',sub:'Cerchiamo magazzinieri, carrellisti e addetti al picking. Candidarsi richiede due minuti.',ticks:['Formazione su sicurezza e procedure','Sedi in Toscana, Veneto, Lombardia e non solo','Turni da scegliere in base alla vostra disponibilità'],cta:'Candidati ora',
+  why:[['Un gruppo solido','600 persone al lavoro in oltre 50 magazzini.'],['Formazione','Corsi su sicurezza e procedure prima di iniziare.'],['Vicino a casa','Scegliete la sede più comoda per voi.']],
+  steps:[['Candidatura','Compilate il modulo in due minuti.'],['Colloquio','Vi chiamiamo se il profilo è in linea.'],['Inizio','Formazione e primo giorno in sede.']],faq:[['Serve esperienza?','Per alcune mansioni no: indicate nel modulo cosa sapete già fare.'],['Serve il patentino del carrello elevatore?','Solo per il ruolo di carrellista.']],note:'Mansioni, sedi e turni aperti vanno confermati con l\'ufficio del personale.'}};
+let FA={},FS=0,FD=null,LPK=null;
+function fieldH(f){const id='f-'+f.id,req=f.req?' required':'';const E=`<span class="err" id="${id}-e">${f.t==='privacy'?'Serve il consenso per ricontattarvi.':f.t==='email'?'Inserite un\'email valida.':'Campo obbligatorio.'}</span>`;
+ switch(f.t){
+  case 'text':case 'email':case 'tel':return `<div class="fld" data-f="${f.id}"><label for="${id}">${esc(f.l)}${f.req?'':' <span style="font-weight:400;color:var(--mut)">(facoltativo)</span>'}</label><input type="${f.t}" id="${id}" data-k="${f.id}"${f.ph?` placeholder="${esc(f.ph)}"`:''} autocomplete="${f.ac||'off'}"${req} aria-describedby="${id}-e">${E}</div>`;
+  case 'select':return `<div class="fld" data-f="${f.id}"><label for="${id}">${esc(f.l)}</label><select id="${id}" data-k="${f.id}"${req} aria-describedby="${id}-e"><option value="">Scegliete…</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>${E}</div>`;
+  case 'seg':case 'check':return `<div class="fld" data-f="${f.id}" role="group" aria-labelledby="${id}-l"><span class="lb" id="${id}-l">${esc(f.l)}</span><div class="seg">${f.o.map((o,i)=>`<label><input type="${f.t==='seg'?'radio':'checkbox'}" name="${f.id}" value="${esc(o)}" id="${id}-${i}"><span>${esc(o)}</span></label>`).join('')}</div>${E}</div>`;
+  case 'file':return `<div class="fld" data-f="${f.id}"><label for="${id}">${esc(f.l)}</label><input type="file" id="${id}" data-k="${f.id}" accept=".pdf,.doc,.docx,.jpg,.png"></div>`;
+  case 'privacy':return `<div class="fld" data-f="privacy"><label class="priv"><input type="checkbox" id="${id}" data-k="privacy"><span>Ho letto l'<a href="https://www.iubenda.com/app/privacy-policy/7855354/legal">informativa privacy</a> e acconsento a essere ricontattato.</span></label>${E}</div>`;}
+ return ''}
+function formH(){const st=FD.steps[FS],n=FD.steps.length;
+ return `<div class="fhd"><h2>${esc(FD.title)}</h2><span>Passo ${FS+1} di ${n}</span></div><div class="prog" style="--n:${n}">${FD.steps.map((s,i)=>`<i class="${i<=FS?'on':''}"></i>`).join('')}</div><h3 style="font-size:20px;margin-bottom:16px">${esc(st.t)}</h3>${st.f.map(fieldH).join('')}<div class="fnav">${FS?'<button type="button" class="btn ghost" id="fprev">Indietro</button>':'<span></span>'}<button type="submit" class="btn">${FS<n-1?'Avanti':'Invia'}</button></div><p class="fnote">Prototipo: i dati non vengono inviati né salvati.</p>`}
+function fill(){const box=$('#fbox');box.querySelectorAll('[data-k]').forEach(el=>{const v=FA[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else if(el.type!=='file'&&v!=null)el.value=v});
+ box.querySelectorAll('.seg input').forEach(el=>{const v=FA[el.name];el.checked=Array.isArray(v)?v.includes(el.value):v===el.value})}
+function readStep(){const box=$('#fbox');box.querySelectorAll('[data-k]').forEach(el=>{FA[el.dataset.k]=el.type==='checkbox'?el.checked:el.type==='file'?(el.files[0]?el.files[0].name:''):el.value.trim()});
+ FD.steps[FS].f.forEach(f=>{if(f.t==='seg'){const c=box.querySelector(`input[name="${f.id}"]:checked`);FA[f.id]=c?c.value:''}if(f.t==='check')FA[f.id]=[...box.querySelectorAll(`input[name="${f.id}"]:checked`)].map(x=>x.value)})}
+function valid(){let first=null;FD.steps[FS].f.forEach(f=>{const el=$('#fbox').querySelector(`[data-f="${f.id}"]`);if(!el)return;const v=FA[f.id];let ok=true;
+  if(f.req)ok=Array.isArray(v)?v.length>0:!!v;if(ok&&f.t==='email'&&v)ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);el.classList.toggle('bad',!ok);if(!ok&&!first)first=el});
+ if(first){const i=first.querySelector('input,select');if(i)i.focus();return false}return true}
+function renderForm(){const box=$('#fbox');box.innerHTML=formH();fill();const p=$('#fprev');if(p)p.addEventListener('click',()=>{readStep();FS--;renderForm()})}
+function slots(){const out=[],d=new Date();d.setHours(12,0,0,0);while(out.length<6){d.setDate(d.getDate()+1);const w=d.getDay();if(w===0||w===6)continue;const lab=d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});out.push(lab+', 10:00',lab+', 15:00')}return out.slice(0,6)}
+function result(){const k=FD.route(FA),r=RES[k],box=$('#fbox');
+ const params={lp:LPK.replace('lp-',''),esito:r[5]};['settore','valore','durata','ordini','mansione','sede','area'].forEach(x=>{if(FA[x])params[x]=FA[x]});
+ box.innerHTML=`<div class="res" aria-live="polite"><span class="badge ${r[0]}">${r[1]}</span><h2>${esc(r[2])}</h2><p>${FA.nome?esc(FA.nome.split(' ')[0])+', '+esc(r[3].charAt(0).toLowerCase()+r[3].slice(1)):esc(r[3])}</p>${k==='A'?`<div class="slots">${slots().map(s=>`<button type="button" data-slot="${esc(s)}">${esc(s)}</button>`).join('')}</div><p id="slotok" class="fnote" aria-live="polite"></p>`:''}${k==='C'?'<div class="ctas" style="margin-top:16px"><button type="button" class="btn ghost" id="again">Rivedi le risposte</button></div>':''}
+ <div class="back"><b>Dietro le quinte (solo nel prototipo)</b><dl><dt>Evento GA4</dt><dd>${r[4]}</dd><dt>Parametri</dt><dd>${esc(Object.entries(params).map(([a,b])=>a+': '+b).join(' · '))}</dd><dt>Destinatario</dt><dd>${r[6]}</dd><dt>CRM</dt><dd>${esc(r[7])}</dd></dl></div></div>`;
+ box.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{box.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('on',x===b));$('#slotok').textContent=`Call richiesta per ${b.dataset.slot}. Nel sito vero parte la conferma via email e l'invito a calendario.`}));
+ const ag=$('#again');if(ag)ag.addEventListener('click',()=>{FS=1;renderForm()});
+ box.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+function renderLP(k){const L=LP[k];LPK=k;FD=FORMS[L.form];FS=0;FA=Object.assign({},L.preset||{});
+ const el=$('#r-lp');el.innerHTML=`<header class="sh"><div class="wrap shw"><a class="logo" href="#home" aria-label="Logi83">${MARK}<b>LOGI83</b></a><a class="tel" href="tel:+390574194034">+39 0574 19 40340</a></div></header>
+ <section class="wrap lph"><div><h1>${esc(L.h1)}</h1><p class="sub">${esc(L.sub)}</p><ul class="ticks">${L.ticks.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><a class="btn" href="#lp-form-anchor" id="tof">${esc(L.cta)}</a>${L.note?`<br><span class="pn">${esc(L.note)}</span>`:''}</div><figure class="lp3d" id="lp3d" style="margin:0"><img src="img/${L.cam}.webp" width="1200" height="900" alt="${esc(ALT[L.cam])}" decoding="async"><figcaption class="cap">Rendering</figcaption></figure></section>
+ <section class="band fsec" id="lpform"><div class="wrap fgrid"><form class="form" id="fbox" novalidate></form><div class="side"><div class="box"><h3>Cosa succede dopo</h3><ol>${L.form==='lavoro'?'<li>Riceviamo la candidatura nella sede scelta.</li><li>Se il profilo è in linea vi chiamiamo.</li><li>Colloquio e formazione prima di iniziare.</li>':'<li>Leggiamo le risposte e verifichiamo i requisiti.</li><li>Un consulente vi contatta entro 24 ore lavorative.</li><li>Ricevete l\'analisi con costi e tempi.</li>'}</ol></div><div class="box"><h3>Preferite parlarne?</h3><p>Telefono +39 0574 19 40340<br>info@logi83srl.it</p></div></div></div></section>
+ <section class="wrap" style="padding-block:28px">${PROOF}</section>
+ <section class="wrap band" style="padding-top:24px"><h2 class="h2">${L.form==='lavoro'?'Perché lavorare con noi':'Perché Logi83'}</h2><div class="why">${L.why.map(w=>`<div><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p></div>`).join('')}</div>
+  <h2 class="h2" style="margin-top:64px">Come funziona</h2><div class="hsteps">${L.steps.map(s=>`<div><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div>`).join('')}</div></section>
+ <section class="wrap" style="padding-bottom:72px"><h2 class="h2" style="margin-bottom:12px">Domande frequenti</h2><div class="faq">${L.faq.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div><div class="ctas" style="margin-top:28px"><button type="button" class="btn" data-tof>${esc(L.cta)}</button></div></section>
+ <footer class="lfoot"><div class="wrap">LOGI 83 – Servizi Outsourcing S.r.l. · P.IVA 05800990482 · Viale Montegrappa 306, 59100 Prato · <a href="https://www.iubenda.com/app/privacy-policy/7855354/legal">Privacy Policy</a> · <a href="#home">Sito</a></div></footer>`;
+ renderForm();
+ $('#fbox').addEventListener('submit',e=>{e.preventDefault();readStep();if(!valid())return;if(FS<FD.steps.length-1){FS++;renderForm();$('#lpform').scrollIntoView({behavior:RM?'auto':'smooth'})}else result()});
+ $('#fbox').addEventListener('change',e=>{const f=e.target.closest('.fld');if(f)f.classList.remove('bad')});
+ el.querySelectorAll('#tof,[data-tof]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('#lpform').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>{const i=$('#fbox').querySelector('input,select');if(i)i.focus({preventScroll:true})},RM?0:500)}));
+}
+
+/* ---------- router ---------- */
+const ROUTES=['home','lp-outsourcing','lp-food','lp-ecommerce','lp-lavora'];
+let cur=null;
+function route(){const h=location.hash.slice(1),r=ROUTES.includes(h)?h:'home';if(r===cur)return;cur=r;
+ document.querySelectorAll('.pr a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
+ $('#src').textContent=r==='home'?'':'Pagina di atterraggio. '+LP[r].src;
+ $('#r-home').hidden=r!=='home';$('#r-lp').hidden=r==='home';
+ if(r==='home'){$('#r-lp').innerHTML='';fit();dirty=true}else renderLP(r);
+ window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
