@@ -18,7 +18,24 @@ fornire, pagina per pagina, è in [`sorgenti/sito/note-da-validare.md`](sorgenti
 | Servizi | `/servizi`, `/servizi/logistica-e-deposito-merci`, `/servizi/consulenza-logistica`, `/servizi/logistica-in-outsourcing`, `/servizi/software-ai-per-la-logistica`, `/servizi/logistica-per-ecommerce` |
 | LogisticLab | `/logistic-lab`, `/logistic-lab/corsi` (corsi per magazzinieri e addetti alla logistica di magazzino) |
 | Contatti | `/contatti`, `/contatti/dove-siamo`, `/contatti/lavora-con-noi` |
-| Campagne | `/campagne/outsourcing`, `/campagne/food-beverage`, `/campagne/ecommerce`, `/campagne/lavora-con-noi` (landing senza menu, per gli annunci: dal sito si arriva solo a outsourcing, dal piè di pagina, e a food-beverage, dai settori in home; le altre si aprono dal loro indirizzo) |
+| Campagne | Google Ads: `/campagne/outsourcing`, `/campagne/ecommerce`, `/campagne/deposito-merci`, `/campagne/consulenza-logistica`, `/campagne/software-magazzino`. LinkedIn: `/campagne/food-beverage`. Indeed e Meta: `/campagne/lavora-con-noi`. Sono landing senza menu, per gli annunci: dal sito si arriva solo a outsourcing, dal piè di pagina, e a food-beverage, dai settori in home; le altre si aprono dal loro indirizzo |
+
+## Landing per Google Ads
+
+Il kit delle campagne è in [`sorgenti/campagne-google-ads.md`](sorgenti/campagne-google-ads.md): per ogni
+landing ci sono gruppi di annunci, parole chiave, parole escluse, titoli e descrizioni degli annunci e
+cosa preparare prima di accenderle (moduli collegati, banner cookie, tag Google, conversioni).
+
+- **Titolo per parola chiave.** Con `?kw=` la landing mostra il titolo del gruppo di annunci, per esempio
+  `/campagne/deposito-merci?kw=verona` o `/campagne/outsourcing?kw=facchinaggio`; per città e regioni
+  sceglie anche la zona nel modulo. Valgono solo le varianti previste in `mk_site.py`; le altre lasciano
+  il titolo normale.
+- **Provenienza del clic.** `gclid`, `gbraid`, `wbraid`, parametri UTM e `kw` restano in memoria per la
+  visita (sessionStorage) e si aggiungono all'evento del modulo in `dataLayer`.
+- **Conversioni.** Ogni richiesta commerciale completata manda `generate_lead`, ogni clic sul numero
+  `click_to_call`. Gli ID delle conversioni Google Ads vanno in `window.L83_ADS` (`assets/site.js`).
+- **Barra su telefono.** In basso compaiono «Chiama» e il pulsante della richiesta quando l'intestazione
+  è passata e il modulo non è sullo schermo.
 
 I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-food`, `/#lp-ecommerce`,
 `/#lp-lavora`) portano alle landing in `/campagne/`. Le pagine inesistenti mostrano `404.html`.
@@ -30,7 +47,7 @@ I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-foo
 | `index.html` | La home, codice della scena 3D compreso |
 | `azienda/`, `servizi/`, `logistic-lab/`, `contatti/`, `campagne/`, `404.html` | Le altre pagine, HTML statico |
 | `assets/site.css` | Stile comune a tutte le pagine |
-| `assets/site.js` | Menu a tendina, menu mobile, animazioni allo scorrimento, mappa e filtri delle news |
+| `assets/site.js` | Menu a tendina, menu mobile, animazioni allo scorrimento, mappa e filtri delle news, tracciamento delle campagne e barra delle landing su telefono |
 | `assets/forms.js` | Moduli a passi (analisi, preventivi, corsi, contatti, candidature): non inviano nulla |
 | `js/three.min.js` | three.js r149, caricato dalla schermata di caricamento |
 | `3d/scene.bgz` (`scene.bin`) | Geometria del magazzino compressa con meshoptimizer (+ gzip), carrello animato, sonda di luce |

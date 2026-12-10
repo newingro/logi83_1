@@ -30,7 +30,7 @@ qui restano le cose da confermare o fornire prima della pubblicazione.
 - Da verificare: i 14.500 m² sono la sola sede di Mantova o un totale?  
   Pagine: `/servizi/logistica-e-deposito-merci`, `/contatti/dove-siamo`
 - Nome del prodotto, schermate e funzioni vanno forniti da Logi83: qui il software è descritto senza nome.  
-  Pagine: `/servizi/software-ai-per-la-logistica`
+  Pagine: `/servizi/software-ai-per-la-logistica`, `/campagne/software-magazzino`
 - Piattaforme supportate, tempi di evasione e corrieri vanno confermati con Logi83.  
   Pagine: `/servizi/logistica-per-ecommerce`, `/campagne/ecommerce`
 - Da confermare con Logi83: a chi sono aperti i corsi (personale interno, aziende clienti, candidati) e con quali attestati.  
@@ -51,5 +51,11 @@ qui restano le cose da confermare o fornire prima della pubblicazione.
   Pagine: `/campagne/food-beverage`
 - Pagina di atterraggio. Traffico da Google Ads e Meta, brand che vendono online.  
   Pagine: `/campagne/ecommerce`
+- Pagina di atterraggio. Traffico da Google Ads, ricerche «magazzino conto terzi», «deposito merci» e «stoccaggio merci».  
+  Pagine: `/campagne/deposito-merci`
+- Pagina di atterraggio. Traffico da Google Ads, ricerche «consulenza logistica», «ottimizzazione magazzino» e «layout magazzino».  
+  Pagine: `/campagne/consulenza-logistica`
+- Pagina di atterraggio. Traffico da Google Ads, ricerche «software pianificazione magazzino» e «pianificazione turni magazzino».  
+  Pagine: `/campagne/software-magazzino`
 - Pagina di atterraggio. Traffico da Indeed e Meta, candidature per il magazzino.  
   Pagine: `/campagne/lavora-con-noi`

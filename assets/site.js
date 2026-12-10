@@ -65,6 +65,24 @@ if(mp){const P=[['Prato',43.88,11.10,1,'r'],['Verona',45.44,10.99,1,'r'],['Manto
  $$('[data-city]').forEach(li=>{const on=v=>{const c=mp.querySelector(`circle[data-c="${li.dataset.city}"]`);if(c)c.classList.toggle('hl',v);li.classList.toggle('hl',v)};
   li.addEventListener('pointerenter',()=>on(true));li.addEventListener('pointerleave',()=>on(false))})}
 
+/* Google Ads: keep where the visit came from (gclid, utm_*, kw) for the lead event, for this tab only */
+const AT=(()=>{let a={};try{a=JSON.parse(sessionStorage.getItem('l83-at')||'{}')}catch(e){}
+ const q=new URLSearchParams(location.search),n={};['gclid','gbraid','wbraid','utm_source','utm_medium','utm_campaign','utm_term','utm_content','kw'].forEach(k=>{const v=q.get(k);if(v)n[k]=v.slice(0,200)});
+ if(Object.keys(n).length){a=Object.assign(n,{landing:location.pathname});try{sessionStorage.setItem('l83-at',JSON.stringify(a))}catch(e){}}return a})();
+window.L83_AT=AT;
+/* Google Ads conversions: fill in 'AW-XXXXXXXXX/label' once the account has them; empty means dataLayer events only */
+window.L83_ADS=window.L83_ADS||{lead:'',call:''};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="tel:"]');if(!a)return;
+ if(window.dataLayer)dataLayer.push(Object.assign({event:'click_to_call',pagina:location.pathname},AT));
+ if(L83_ADS.call&&window.gtag)gtag('event','conversion',{send_to:L83_ADS.call})});
+
+/* landing pages: call / request bar on phones, once the hero has scrolled away and while the form is not on screen */
+const lb=$('#lpbar'),lh=$('.lph'),lf=$('#lpform');
+if(lb&&lh&&lf&&'IntersectionObserver'in window){let past=false,form=false;
+ const upd=()=>{const on=past&&!form;lb.classList.toggle('on',on);lb.setAttribute('aria-hidden',String(!on));lb.querySelectorAll('a').forEach(a=>a.tabIndex=on?0:-1)};
+ new IntersectionObserver(es=>{past=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;upd()}).observe(lh);
+ new IntersectionObserver(es=>{form=es[0].isIntersecting;upd()},{rootMargin:'0px 0px -30% 0px'}).observe(lf)}
+
 /* news filter */
 const nf=$$('[data-filter]');
 if(nf.length)nf.forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.filter;nf.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));

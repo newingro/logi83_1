@@ -57,6 +57,7 @@ function slots(){const out=[],d=new Date();d.setHours(12,0,0,0);while(out.length
 class Flow{
  constructor(box){this.box=box;this.D=FORMS[box.dataset.form];this.src=box.dataset.src||'';this.S=0;this.A={};
   try{Object.assign(this.A,JSON.parse(box.dataset.preset||'{}'))}catch(e){}
+  if(window.LP_PRESET)Object.assign(this.A,window.LP_PRESET);   // Google Ads keyword variant of a landing page (?kw=)
   const q=new URLSearchParams(location.search).get('motivo');if(q&&box.dataset.form==='contatto'){const m=this.D.steps[0].f[0].o.find(o=>o.toLowerCase().startsWith(q.toLowerCase()));if(m)this.A.motivo=m}
   box.setAttribute('novalidate','');
   box.addEventListener('submit',e=>{e.preventDefault();this.read();if(!this.valid())return;if(this.S<this.D.steps.length-1){this.S++;this.render();this.box.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}else this.result()});
@@ -84,7 +85,8 @@ class Flow{
   if(first){const i=first.querySelector('input,select,textarea');if(i)i.focus();return false}return true}
  result(){const A=this.A,k=this.D.route(A),r=RES[k],b=this.box;
   const params={pagina:this.src,esito:r[5]};['settore','valore','durata','ordini','mansione','sede','area','motivo','posti','persone'].forEach(x=>{if(A[x])params[x]=A[x]});
-  if(window.dataLayer)dataLayer.push(Object.assign({event:r[4]},params));   // GA4 event; recipient and CRM stay in RES for the real backend
+  if(window.dataLayer)dataLayer.push(Object.assign({event:r[4]},params,window.L83_AT||{}));   // GA4 event with the ad click it came from; recipient and CRM stay in RES for the real backend
+  const cv=(window.L83_ADS||{}).lead;if(r[4]==='generate_lead'&&cv&&window.gtag)gtag('event','conversion',{send_to:cv});
   const extra=k==='C'?'<a class="btn ghost" href="/servizi/consulenza-logistica">Scoprite la consulenza logistica</a>':k==='G'&&A.motivo==='Candidatura'?'<a class="btn ghost" href="/contatti/lavora-con-noi">Candidatevi dal modulo dedicato</a>':'';
   b.innerHTML=`<div class="res" aria-live="polite"><span class="badge ${r[0]}">${r[1]}</span><h2>${esc(r[2])}</h2><p>${A.nome?esc(A.nome.split(' ')[0])+', '+esc(r[3].charAt(0).toLowerCase()+r[3].slice(1)):esc(r[3])}</p>${k==='A'?`<div class="slots">${slots().map(s=>`<button type="button" data-slot="${esc(s)}">${esc(s)}</button>`).join('')}</div><p class="fnote slotok" aria-live="polite"></p>`:''}${extra}
   ${this.D.steps.length>1?'<p class="fnote"><button type="button" class="btn ghost" data-again style="min-height:40px">Rivedi le risposte</button></p>':''}</div>`;

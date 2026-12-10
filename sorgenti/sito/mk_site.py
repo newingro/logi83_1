@@ -786,7 +786,22 @@ LP = {
         h1='Esternalizzate il magazzino a chi ne gestisce più di 50 in Italia', sub='Analisi di fattibilità gratuita: guardiamo volumi, spazi e processi e vi diciamo se e quanto conviene esternalizzare.',
         ticks=['600 persone e 450 mezzi al lavoro ogni giorno', 'Servizio misurato su oltre 30 KPI di magazzino', 'Certificazione UNI EN ISO 9001:2015'], cta='Richiedi l\'analisi',
         why=[('Costi chiari', 'Una commessa con KPI concordati e report periodici: sapete quanto costa ogni attività.'), ('Persone formate', 'Personale dedicato alla vostra commessa, formato su sicurezza e processi.'), ('Un solo referente', 'Magazzino, facchinaggio e trasporti con un unico interlocutore.')],
-        steps=[('Analisi', 'Raccogliamo volumi, flussi e costi attuali del vostro magazzino.'), ('Progetto', 'Disegniamo organizzazione, organico e KPI della commessa.'), ('Avvio', 'Partiamo con un piano di subentro e report periodici.')], faq=FAQ_B2B),
+        steps=[('Analisi', 'Raccogliamo volumi, flussi e costi attuali del vostro magazzino.'), ('Progetto', 'Disegniamo organizzazione, organico e KPI della commessa.'), ('Avvio', 'Partiamo con un piano di subentro e report periodici.')], faq=FAQ_B2B,
+        ads=dict(campaign='Logistica in outsourcing', kw={
+            'logistica-outsourcing': ('Logistica in outsourcing: il vostro magazzino gestito da chi ne gestisce più di 50',),
+            'esternalizzare-magazzino': ('Esternalizzare il magazzino conviene? Ve lo diciamo con un\'analisi gratuita',
+                                         'Guardiamo volumi, spazi e processi del vostro magazzino e vi diciamo se e quanto conviene esternalizzarlo.'),
+            'gestione-magazzino': ('Gestione del magazzino in outsourcing, misurata su oltre 30 KPI',),
+            'facchinaggio': ('Facchinaggio e logistica di magazzino, con personale formato e KPI concordati',
+                             'Carico, scarico e movimentazione delle merci, con un solo referente per magazzino, facchinaggio e trasporti.'),
+            **{r.lower(): ('Logistica in outsourcing %s %s: il vostro magazzino gestito da Logi83' % ('nelle' if r == 'Marche' else 'in', r), None, {'area': r})
+               for r in ('Toscana', 'Veneto', 'Lombardia', 'Emilia-Romagna', 'Marche', 'Liguria')}},
+            groups={'logistica-outsourcing': ['logistica in outsourcing', 'outsourcing logistico', 'logistica outsourcing'],
+                    'esternalizzare-magazzino': ['esternalizzare magazzino', 'esternalizzazione magazzino', 'esternalizzare la logistica'],
+                    'gestione-magazzino': ['gestione magazzino in outsourcing', 'gestione magazzino conto terzi', 'operatore logistico'],
+                    'facchinaggio': ['facchinaggio industriale', 'servizi di facchinaggio', 'facchinaggio magazzino'],
+                    **{r.lower(): ['logistica in outsourcing ' + r.lower().replace('-', ' '), 'operatore logistico ' + r.lower().replace('-', ' ')]
+                       for r in ('Toscana', 'Veneto', 'Lombardia', 'Emilia-Romagna', 'Marche', 'Liguria')}})),
     'food-beverage': dict(src='Traffico da LinkedIn Ads, direttori supply chain e operations del Food & Beverage.', img='corsia', form='commessa', preset={'settore': 'Food & Beverage'},
         h1='Logistica alimentare in outsourcing, dal ricevimento alla spedizione', sub='Deposito, picking e preparazione ordini per aziende Food & Beverage, con persone formate e un servizio misurato su oltre 30 KPI.',
         ticks=['Gestione per lotto e scadenza nel vostro WMS', 'Organico flessibile per picchi stagionali e promozioni', 'Report periodici sui KPI concordati'], cta='Richiedi l\'analisi per il Food',
@@ -799,7 +814,80 @@ LP = {
         why=[('Collegati al vostro shop', 'Gli ordini arrivano in automatico dalla piattaforma e-commerce.'), ('Pacchi che vi somigliano', 'Imballi e confezioni personalizzate per i vostri clienti.'), ('Resi sotto controllo', 'Gestione dei resi e rimessa a stock.')],
         steps=[('Integrazione', 'Colleghiamo lo shop e importiamo il catalogo.'), ('Stoccaggio', 'Riceviamo e ubichiamo la merce.'), ('Evasione', 'Prepariamo e spediamo gli ordini ogni giorno.')],
         faq=[('Con quali piattaforme lavorate?', 'Indicateci la vostra nel modulo: verifichiamo con voi il collegamento con lo shop e con il vostro gestionale.'), ('Gestite anche i resi?', 'Sì, se vi serve: segnatelo tra i servizi nel modulo.')],
-        note='Piattaforme supportate, tempi di evasione e corrieri vanno confermati con Logi83.'),
+        note='Piattaforme supportate, tempi di evasione e corrieri vanno confermati con Logi83.',
+        ads=dict(campaign='Logistica e-commerce', kw={
+            'logistica-ecommerce': ('Logistica per e-commerce: stocchiamo, imballiamo e spediamo i vostri ordini',),
+            'fulfillment': ('Fulfillment per e-commerce: dal vostro shop al pacco pronto per il corriere',),
+            'magazzino-ecommerce': ('Magazzino per e-commerce: ordini preparati e spediti ogni giorno',),
+            'confezioni-personalizzate': ('Confezioni personalizzate con il vostro marchio, ordine per ordine',),
+            'resi': ('Logistica e-commerce con gestione dei resi e rimessa a stock',)},
+            groups={'logistica-ecommerce': ['logistica ecommerce', 'logistica e-commerce', 'logistica per ecommerce'],
+                    'fulfillment': ['fulfillment ecommerce', 'servizio fulfillment', 'ecommerce fulfillment italia'],
+                    'magazzino-ecommerce': ['magazzino ecommerce', 'magazzino per ecommerce', 'gestione ordini ecommerce'],
+                    'confezioni-personalizzate': ['packaging personalizzato ecommerce', 'confezioni personalizzate ecommerce'],
+                    'resi': ['gestione resi ecommerce', 'logistica resi ecommerce', 'reverse logistics ecommerce']})),
+    'deposito-merci': dict(src='Traffico da Google Ads, ricerche «magazzino conto terzi», «deposito merci» e «stoccaggio merci».', img='corsia', form='deposito',
+        h1='Deposito merci e magazzino conto terzi a Mantova, Verona, Arezzo e Firenze',
+        sub='Riceviamo, stocchiamo e movimentiamo la vostra merce nei nostri depositi. Diteci che merce, dove e per quanto tempo: vi inviamo una proposta.',
+        ticks=['Superfici dedicate a Mantova, Verona, Arezzo e Firenze', 'Ogni movimento nel vostro WMS e nei report', 'Facchinaggio e trasporto con un solo referente'], cta='Richiedi spazi',
+        side=['Verifichiamo la disponibilità nella zona indicata.', 'Vi inviamo una proposta con spazi e servizi.', 'Fissiamo un sopralluogo nel deposito.'],
+        why=[('Spazi dove servono', 'Depositi a Mantova, Verona, Arezzo e Firenze, collegati alla sede di Prato e alle altre sedi del gruppo.'),
+             ('Ogni pallet sotto controllo', 'Ricevimento, ubicazioni e inventari allineati al vostro WMS, con report periodici.'),
+             ('Non solo spazio', 'Picking, preparazione ordini, facchinaggio e trasporto, se vi servono.')],
+        steps=[('Richiesta', 'Ci dite che merce, in quale zona, quanti posti pallet e per quanto tempo.'), ('Proposta', 'Verifichiamo la disponibilità e vi inviamo spazi e servizi.'), ('Sopralluogo', 'Visitate il deposito e partiamo.')],
+        faq=[('In quali città avete magazzini?', 'Abbiamo superfici dedicate a Mantova, Verona, Arezzo e Firenze, e 15 sedi in tutto. Le trovate nella pagina <a href="/contatti/dove-siamo">Dove siamo</a>.'),
+             ('Gestite anche il trasporto?', 'Sì: oltre al magazzino seguiamo trasporti e facchinaggio, con un solo referente.'),
+             ('Posso usare il mio WMS?', 'Sì. Lavoriamo con il vostro WMS e con i flussi che avete già.')],
+        ads=dict(campaign='Deposito merci', kw={
+            'conto-terzi': ('Magazzino conto terzi: spazi, persone e controllo di ogni pallet',),
+            'deposito-merci': ('Deposito merci: spazi e servizi per la vostra merce, dove vi servono',),
+            'stoccaggio': ('Stoccaggio merci in deposito, con ogni movimento nel vostro WMS',),
+            **{c.lower(): ('Deposito merci %s %s: spazi e servizi per la vostra merce' % ('ad' if c[0] in 'AEIOU' else 'a', c), None, {'area': c}) for c in ('Mantova', 'Verona', 'Arezzo', 'Firenze')}},
+            groups={'conto-terzi': ['magazzino conto terzi', 'logistica conto terzi', 'stoccaggio conto terzi'],
+                    'deposito-merci': ['deposito merci', 'deposito merci conto terzi', 'affitto spazi magazzino'],
+                    'stoccaggio': ['stoccaggio merci', 'stoccaggio pallet', 'servizio di stoccaggio merci'],
+                    **{c.lower(): ['deposito merci ' + c.lower(), 'magazzino conto terzi ' + c.lower(), 'stoccaggio merci ' + c.lower()]
+                       for c in ('Mantova', 'Verona', 'Arezzo', 'Firenze')}})),
+    'consulenza-logistica': dict(src='Traffico da Google Ads, ricerche «consulenza logistica», «ottimizzazione magazzino» e «layout magazzino».', img='layout', form='consulenza',
+        h1='Consulenza logistica per un magazzino più efficiente',
+        sub='Analizziamo flussi, spazi e processi del vostro magazzino e progettiamo con voi un\'organizzazione che costa meno e rende di più.',
+        ticks=['+33% di efficienza operativa in 12 mesi in un\'azienda produttiva', 'Layout, ubicazioni e segmentazione ABC-FMR', 'KPI e report per misurare i risultati'], cta='Richiedi una consulenza',
+        side=['Leggiamo obiettivi e dati del magazzino.', 'Un consulente vi contatta per un primo incontro.', 'Vi proponiamo un percorso con tempi e costi.'],
+        why=[('Partiamo dai numeri', 'Volumi, percorsi e tempi: dove si perde efficienza e quanto costa.'),
+             ('Un progetto concreto', 'Organizzazione, layout e KPI da applicare con il vostro personale, o da affidare a noi.'),
+             ('Esperienza sul campo', 'Gestiamo ogni giorno più di 50 magazzini in Italia.')],
+        steps=[('Analisi', 'Flussi, spazi, articoli e costi del vostro magazzino.'), ('Progetto', 'Organizzazione, layout e KPI.'), ('Affiancamento', 'Vi accompagniamo nell\'avvio e misuriamo i risultati.')],
+        faq=[('La consulenza è adatta anche a magazzini piccoli?', 'Sì: è il punto di partenza per i progetti sotto la soglia del nostro modello di commessa.'),
+             ('Dopo la consulenza dobbiamo affidarvi il magazzino?', 'No. Potete applicare il progetto con il vostro personale, oppure affidarci la gestione in outsourcing.'),
+             ('Che cos\'è la segmentazione ABC-FMR?', 'È una classificazione degli articoli per valore (A, B, C) e per frequenza di movimentazione (fast, medium, rare). Serve a decidere ubicazioni e percorsi di prelievo.')],
+        ads=dict(campaign='Consulenza logistica', kw={
+            'consulenza-logistica': ('Consulenza logistica: analisi, progetto e KPI del vostro magazzino',),
+            'ottimizzazione-magazzino': ('Ottimizzazione del magazzino: percorsi più brevi e costi sotto controllo',),
+            'layout-magazzino': ('Layout del magazzino: riorganizziamo aree, scaffalature e ubicazioni',),
+            'kpi-magazzino': ('KPI di magazzino: gli indicatori giusti per misurare e migliorare',)},
+            groups={'consulenza-logistica': ['consulenza logistica', 'consulente logistico', 'consulenza logistica magazzino'],
+                    'ottimizzazione-magazzino': ['ottimizzazione magazzino', 'riorganizzazione magazzino', 'efficienza magazzino'],
+                    'layout-magazzino': ['layout magazzino', 'progettazione magazzino', 'progettazione layout magazzino'],
+                    'kpi-magazzino': ['kpi magazzino', 'indicatori di performance magazzino', 'kpi logistica']})),
+    'software-magazzino': dict(src='Traffico da Google Ads, ricerche «software pianificazione magazzino» e «pianificazione turni magazzino».', img='pianificazione', form='software',
+        h1='Software AI per pianificare persone e attività in magazzino',
+        sub='Legge i dati di ERP, WMS, gestionale HR ed e-commerce e propone il piano di lavoro, senza sostituire i sistemi che usate già.',
+        ticks=['Si collega a ERP, WMS, gestionale HR ed e-commerce', 'Pianifica persone e attività con l\'intelligenza artificiale', 'Nessuna migrazione: i vostri sistemi restano quelli di oggi'], cta='Richiedi una demo',
+        side=['Verifichiamo i sistemi che usate.', 'Fissiamo la demo con il vostro referente.', 'Valutiamo insieme il collegamento.'],
+        why=[('Un solo piano', 'Chi fa cosa, e quando: un piano unico per chi organizza il magazzino.'),
+             ('I dati che avete già', 'Il software acquisisce i dati che ERP, WMS e gestionale HR producono ogni giorno.'),
+             ('Senza cambiare gestionale', 'Non sostituisce i vostri sistemi: lavora sopra di loro.')],
+        steps=[('Demo', 'Vi mostriamo il software e verifichiamo i sistemi che usate.'), ('Collegamento', 'Colleghiamo ERP, WMS, gestionale HR ed e-commerce.'), ('Pianificazione', 'Il piano di persone e attività, pronto da usare.')],
+        faq=[('Devo cambiare il mio WMS o il mio ERP?', 'No: il software dialoga con i sistemi che avete già e ne acquisisce i dati, senza sostituirli.'),
+             ('Con quali sistemi funziona?', 'Con ERP, WMS, gestionale HR e piattaforme e-commerce. Indicateci i vostri nel modulo: verifichiamo con voi il collegamento.')],
+        note='Nome del prodotto, schermate e funzioni vanno forniti da Logi83: qui il software è descritto senza nome.',
+        ads=dict(campaign='Software pianificazione', kw={
+            'pianificazione-magazzino': ('Pianificazione del magazzino: persone e attività in un solo piano',),
+            'turni-magazzino': ('Pianificazione dei turni di magazzino con l\'intelligenza artificiale',),
+            'intelligenza-artificiale': ('Intelligenza artificiale per il magazzino: un solo piano per persone e attività',)},
+            groups={'pianificazione-magazzino': ['software pianificazione magazzino', 'pianificazione attività magazzino', 'pianificazione personale magazzino'],
+                    'turni-magazzino': ['software turni magazzino', 'pianificazione turni magazzino', 'turni magazzino software'],
+                    'intelligenza-artificiale': ['intelligenza artificiale magazzino', 'software logistica intelligenza artificiale', 'ai per la logistica']})),
     'lavora-con-noi': dict(src='Traffico da Indeed e Meta, candidature per il magazzino.', img='benvenuto', form='lavoro',
         h1='Lavora in magazzino con Logi83', sub='Cerchiamo magazzinieri, carrellisti e addetti al picking. Candidarsi richiede due minuti.',
         ticks=['Formazione su sicurezza e procedure', 'Sedi in Toscana, Veneto, Lombardia e non solo', 'Turni da scegliere in base alla vostra disponibilità'], cta='Candidati ora',
@@ -812,25 +900,113 @@ def p_landing(k):
     L = LP[k]
     job = L['form'] == 'lavoro'
     pr = (" data-preset='%s'" % E(json.dumps(L['preset'], ensure_ascii=False))) if L.get('preset') else ''
-    side = (['Riceviamo la candidatura nella sede scelta.', 'Se il profilo è in linea vi chiamiamo.', 'Colloquio e formazione prima di iniziare.'] if job else SIDE_B2B)
+    side = L.get('side') or (['Riceviamo la candidatura nella sede scelta.', 'Se il profilo è in linea vi chiamiamo.', 'Colloquio e formazione prima di iniziare.'] if job else SIDE_B2B)
+    ads = L.get('ads')
+    # Google Ads: ?kw=<variant> swaps headline (and subtitle, form preset) for message match; only predefined variants, never free text
+    kwjs = ''
+    if ads:
+        V = {s: [v[0], v[1] if len(v) > 1 else None, v[2] if len(v) > 2 else None] for s, v in ads['kw'].items()}
+        kwjs = ("<script>(function(){var V=%s,k=(new URLSearchParams(location.search).get('kw')||'').toLowerCase(),v=V[k];if(!v)return;"
+                "var h=document.querySelector('.lph h1');h.textContent=v[0];if(v[1])document.querySelector('.lph .sub').textContent=v[1];"
+                "if(v[2])window.LP_PRESET=v[2];document.title=v[0]+' · Logi83'})()</script>") % json.dumps(V, ensure_ascii=False).replace('</', '<\\/')
     proof = ('<div class="strip"><div class="n2"><b>600</b><span>Risorse impiegate</span></div><div class="n2"><b>450</b><span>Mezzi</span></div><div class="n2"><b>50+</b><span>Magazzini gestiti</span></div>'
              '<div class="n2"><b>30+</b><span>KPI di magazzino</span></div>%s</div>') % logostrip()
     m = ('<section class="wrap lph"><div><h1>%s</h1><p class="sub">%s</p><ul class="ticks">%s</ul><a class="btn" href="#lpform">%s</a>%s</div>'
-         '<figure class="lp3d" style="margin:0">%s</figure></section>'
+         '<figure class="lp3d" style="margin:0">%s</figure></section>%s'
          '<section class="band fsec" id="lpform"><div class="wrap fgrid"><form class="form" data-form="%s" data-src="campagna-%s"%s novalidate aria-label="%s"></form>'
          '<div class="side"><div class="box"><h3>Cosa succede dopo</h3><ol>%s</ol></div><div class="box"><h3>Preferite parlarne?</h3><p><a href="%s">%s</a><br>%s</p></div></div></div></section>'
          '<section class="wrap" style="padding-block:28px">%s</section>'
          '<section class="wrap band" style="padding-top:24px"><h2 class="h2">%s</h2><div class="why">%s</div><h2 class="h2" style="margin-top:64px">Come funziona</h2><div class="hsteps">%s</div></section>'
          '<section class="wrap" style="padding-bottom:72px"><h2 class="h2" style="margin-bottom:12px">Domande frequenti</h2><div class="faq">%s</div><div class="ctas" style="margin-top:28px"><a class="btn" href="#lpform">%s</a></div></section>') % (
         E(L['h1']), E(L['sub']), ''.join('<li>%s</li>' % E(t) for t in L['ticks']), E(L['cta']), ('<br>' + pn(E(L['note']))) if L.get('note') else '',
-        img(L['img'], lazy=False, sizes='half'), L['form'], k, pr, E(L['cta']), ''.join('<li>%s</li>' % s for s in side), TELH, TEL, MAIL, proof,
+        img(L['img'], lazy=False, sizes='half'), kwjs, L['form'], k, pr, E(L['cta']), ''.join('<li>%s</li>' % s for s in side), TELH, TEL, MAIL, proof,
         'Perché lavorare con noi' if job else 'Perché Logi83', ''.join('<div><h3>%s</h3><p>%s</p></div>' % (E(a), E(b)) for a, b in L['why']),
         ''.join('<div><b>%s</b><p>%s</p></div>' % (E(a), E(b)) for a, b in L['steps']), ''.join('<details><summary>%s</summary><p>%s</p></details>' % (E(q), a) for q, a in L['faq']), E(L['cta']))
     hd = '<header class="hd min"><div class="wrap hdw"><a class="logo" href="/" aria-label="Logi83">%s<b>LOGI83</b></a><a class="htel" style="display:inline-flex" href="%s">%s%s</a></div></header>' % (MARK, TELH, ico('phone'), TEL)
     ft = '<footer class="lfoot"><div class="wrap">LOGI 83 – Servizi Outsourcing S.r.l. · P.IVA 05800990482 · %s · <a href="%s">Privacy Policy</a> · <a href="/">Sito</a></div></footer>' % (ADDR, PRIV)
     LANDNOTE.append(('/campagne/' + k, 'Pagina di atterraggio. ' + L['src']))
-    html = head(L['h1'] + ' · Logi83', L['sub']) + '<body>\n' + hd + '\n<main id="main">\n' + m + '\n</main>\n' + ft + '\n' + scripts(True) + '\n</body>\n</html>\n'
+    bar = ('<div class="lpbar" id="lpbar" aria-hidden="true"><a class="btn ghost" href="%s" tabindex="-1">%sChiama</a><a class="btn" href="#lpform" tabindex="-1">%s</a></div>') % (TELH, ico('phone'), E(L['cta']))
+    html = head(L['h1'] + ' · Logi83', L['sub']) + '<body>\n' + hd + '\n<main id="main">\n' + m + '\n</main>\n' + bar + '\n' + ft + '\n' + scripts(True) + '\n</body>\n</html>\n'
     write('/campagne/' + k, html)
+
+# Google Ads: responsive search ads written only from facts already on the site (Google limits: 30 / 90 characters)
+ADS_COPY = {
+    'outsourcing': (['Logistica in outsourcing', 'Esternalizzate il magazzino', 'Analisi gratuita del magazzino', 'Oltre 50 magazzini gestiti',
+                     '600 persone e 450 mezzi', 'Certificazione ISO 9001:2015', 'Servizio misurato su 30+ KPI', 'Un solo referente',
+                     'Logi83, logistica dal 2007', 'Facchinaggio e magazzino'],
+                    ['Gestiamo più di 50 magazzini in Italia. Per il vostro, analisi di fattibilità gratuita.',
+                     'Commessa con KPI concordati e report periodici: sapete quanto costa ogni attività.',
+                     'Personale dedicato e formato. Magazzino, facchinaggio e trasporti, un solo referente.',
+                     'Diteci volumi e spazi: vi diciamo se e quanto conviene esternalizzare il magazzino.']),
+    'ecommerce': (['Logistica per e-commerce', 'Fulfillment per il vostro shop', 'Stoccaggio, picking e imballo', 'Confezioni con il vostro logo',
+                   'Gestione dei resi', 'Collegati al vostro shop', 'Ordini spediti ogni giorno', 'Chiedi un preventivo'],
+                  ['Dallo stoccaggio al pacco pronto per il corriere, collegati al vostro shop.',
+                   'Imballi e confezioni personalizzate con il vostro marchio, ordine per ordine.',
+                   'Gestione dei resi e rimessa a stock. Voi pensate a vendere, al resto pensiamo noi.']),
+    'deposito-merci': (['Deposito merci conto terzi', 'Magazzino conto terzi', 'Spazi a Mantova e Verona', 'Spazi ad Arezzo e Firenze',
+                        'Ogni pallet nel vostro WMS', 'Anche facchinaggio e trasporto', 'Oltre 50 magazzini gestiti', 'Richiedi spazi'],
+                       ['Superfici dedicate a Mantova, Verona, Arezzo e Firenze. Diteci che merce e per quanto.',
+                        'Ricevimento, ubicazioni e inventari allineati al vostro WMS, con report periodici.',
+                        'Oltre allo spazio: picking, facchinaggio e trasporto, con un solo referente.']),
+    'consulenza-logistica': (['Consulenza logistica', 'Ottimizzazione del magazzino', 'Layout e ubicazioni', 'KPI di magazzino su misura',
+                              'Gestiamo oltre 50 magazzini', 'Richiedi una consulenza'],
+                             ['Analizziamo flussi, spazi e processi e progettiamo un magazzino che costa meno.',
+                              'Layout, ubicazioni, segmentazione ABC-FMR e KPI per misurare i risultati.',
+                              "In un'azienda produttiva: +33% di efficienza operativa in 12 mesi."]),
+    'software-magazzino': (['Software per il magazzino', 'Pianifica persone e attività', "Turni di magazzino con l'AI", 'Si collega al vostro WMS',
+                            'Nessuna migrazione dei dati', 'ERP, WMS, HR ed e-commerce', 'Richiedi una demo'],
+                           ['Legge i dati di ERP, WMS, gestionale HR ed e-commerce e propone il piano di lavoro.',
+                            'Non sostituisce i vostri sistemi: lavora sopra di loro. Richiedete una demo.']),
+}
+ADS_NEG = ['lavoro', 'offerte di lavoro', 'lavora con noi', 'assunzioni', 'stipendio', 'corso', 'corsi', 'tesi', 'pdf', 'significato', 'cos\'è',
+           'wikipedia', 'gratis', 'self storage', 'box auto', 'usato', 'scaffalature usate', 'capannone in vendita']
+ADS_NEG_EXTRA = {'ecommerce': ['amazon lavoro', 'corriere espresso tariffe'], 'software-magazzino': ['download', 'crack', 'excel gratis', 'open source'],
+                 'deposito-merci': ['deposito bagagli', 'deposito cauzionale', 'mobili trasloco privati']}
+
+def ads_plan():
+    """Campaign kit for Google Ads, written next to the notes: landings, ad groups, ads, negatives, tracking."""
+    base = 'https://logi83-prototipo.vercel.app'
+    o = ['# Campagne Google Ads: kit pronto da caricare', '',
+         'Generato da `mk_site.py`. Ogni campagna porta a una landing page in `/campagne/`; ogni gruppo di annunci apre la stessa pagina con `?kw=`, che cambia il titolo (e, dove serve, la zona già scelta nel modulo) per riprendere le parole cercate.',
+         '', 'Il dominio qui sotto è quello del prototipo: sostituitelo con quello definitivo prima di pubblicare gli annunci.', '',
+         '## Prima di accendere le campagne', '',
+         '1. **Collegare i moduli.** Oggi i moduli mostrano tutto il percorso ma non inviano nulla: destinatari e CRM sono in `RES` dentro `assets/forms.js`.',
+         '2. **Banner cookie con Consent Mode v2.** Per misurare le conversioni Google Ads in Italia serve il consenso dell\'utente: il sito non ha ancora un banner.',
+         '3. **Tag Google.** Installare il tag Google (gtag.js o Google Tag Manager) con l\'ID dell\'account Ads e di GA4. Il sito invia già gli eventi in `dataLayer`.',
+         '4. **Conversioni.** Creare in Google Ads due azioni di conversione e incollarne gli ID in `window.L83_ADS` (in `assets/site.js`):',
+         '   - `lead`: «Richiesta dal modulo», scatta con l\'evento `generate_lead`, a ogni richiesta commerciale completata (commessa, e-commerce, spazi, consulenza, demo);',
+         '   - `call`: «Clic sul numero di telefono», scatta con l\'evento `click_to_call`.',
+         '   In alternativa, importare in Google Ads gli eventi chiave `generate_lead` e `click_to_call` da GA4.',
+         '5. **Tracciamento.** Lasciare attivo il tagging automatico (gclid) e impostare a livello di account il suffisso dell\'URL finale:',
+         '', '   ```', '   utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={adgroupid}&utm_term={keyword}', '   ```', '',
+         '   Il sito conserva gclid, parametri UTM e `kw` per tutta la visita e li aggiunge all\'evento del modulo.',
+         '6. **Indicizzazione.** Le landing restano `noindex`: vanno bene per gli annunci, non compaiono nei risultati organici.', '',
+         '## Parole chiave escluse per tutte le campagne', '', ', '.join(ADS_NEG), '']
+    for k, L in LP.items():
+        ads = L.get('ads')
+        if not ads: continue
+        H, D = ADS_COPY[k]
+        for h in H: assert len(h) <= 30, (k, h, len(h))
+        for d in D: assert len(d) <= 90, (k, d, len(d))
+        url = base + '/campagne/' + k
+        o += ['## Campagna «%s»' % ads['campaign'], '',
+              '- **Landing:** [%s](%s)' % ('/campagne/' + k, url),
+              '- **Titolo della pagina:** %s' % L['h1'],
+              '- **Pulsante:** %s' % L['cta'], '',
+              '### Gruppi di annunci', '', 'Parole chiave a corrispondenza a frase e esatta; la corrispondenza generica solo dopo qualche settimana di dati.', '', '| Gruppo | URL finale | Titolo mostrato sulla pagina | Parole chiave |', '|---|---|---|---|']
+        assert set(ads['groups']) == set(ads['kw']), k
+        for slug, v in ads['kw'].items():
+            o.append('| %s | `/campagne/%s?kw=%s` | %s | %s |' % (slug, k, slug, v[0], ', '.join(ads['groups'][slug])))
+        o += ['', '**Esclusioni in più:** ' + (', '.join(ADS_NEG_EXTRA.get(k, [])) or 'nessuna'), '',
+              '### Annuncio adattabile della rete di ricerca', '', '**Titoli** (max 30 caratteri):', '']
+        o += ['%d. %s (%d)' % (i + 1, h, len(h)) for i, h in enumerate(H)]
+        o += ['', '**Descrizioni** (max 90 caratteri):', '']
+        o += ['%d. %s (%d)' % (i + 1, d, len(d)) for i, d in enumerate(D)]
+        o += ['', '**Estensioni:** chiamata %s; sitelink «Servizi» (/servizi), «Dove siamo» (/contatti/dove-siamo), «Chi siamo» (/azienda).' % TEL, '']
+    o += ['## Fuori da Google Ads', '',
+          '- `/campagne/food-beverage` è pensata per LinkedIn Ads (direttori supply chain del Food & Beverage).',
+          '- `/campagne/lavora-con-noi` è pensata per Indeed e Meta (candidature per il magazzino).', '']
+    open(SP + 'campagne-google-ads.md', 'w', encoding='utf-8').write('\n'.join(o))
 
 def p_404():
     m = ('<section class="sec"><div class="wrap nf"><b>404</b><h1 class="h2" style="margin-top:12px">Questa pagina non esiste</h1><p class="intro">Forse è stata spostata nel nuovo sito. Ripartite da qui:</p>'
@@ -972,6 +1148,7 @@ def main():
     for k in LP: p_landing(k)
     p_404()
     strip_notes()
+    ads_plan()
     json.dump(PAGES, open(SP + 'pages.json', 'w'), indent=1)
     used = ''.join(open(OUT + p, encoding='utf-8').read() for p in list(PAGES.values()) + ['404.html'])
     for f in sorted(os.listdir(OUT + 'img')):

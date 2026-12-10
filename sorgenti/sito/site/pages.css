@@ -399,3 +399,14 @@ a.cc:hover{border-color:#b9cddc;box-shadow:0 18px 40px rgba(10,58,92,.08)}
  .sxim{aspect-ratio:16/10;margin-top:26px}
  .netim{aspect-ratio:16/10}
 }
+/* landing pages: call / request bar on phones (shown by site.js) */
+.lpbar{display:none}
+@media(max-width:899px){
+ .lpbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #dbe3e9;box-shadow:0 -6px 24px rgba(15,28,39,.1);transform:translateY(110%);visibility:hidden;transition:transform .3s,visibility 0s .3s}
+ .lpbar.on{transform:none;visibility:visible;transition:transform .3s,visibility 0s}
+ .lpbar .btn{min-height:46px;padding:0 16px;font-size:15.5px}
+ .lpbar .btn.ghost{border-color:var(--blue);background:#fff}
+ .lpbar .ico{width:18px;height:18px}
+ .lfoot{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.lpbar,.lpbar.on{transition:none}}
