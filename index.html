@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=b7febaf9">
+<link rel="stylesheet" href="/assets/site.css?v=53228d7e">
 <script>(function(){var m={'lp-outsourcing':'/campagne/outsourcing','lp-food':'/campagne/food-beverage','lp-ecommerce':'/campagne/ecommerce','lp-lavora':'/campagne/lavora-con-noi'},h=location.hash.slice(1);if(m[h])location.replace(m[h]);document.documentElement.classList.add('js')})()</script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/"}},{"not":{"href_matches":"/?*"}},{"not":{"href_matches":"/questionario*"}}]},"eagerness":"moderate"}]}</script>
 </head>
@@ -142,6 +142,7 @@
 {
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOB=matchMedia('(max-width: 700px)').matches;
+let DOCK=0;const PORT=()=>innerWidth<innerHeight;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MARK='<svg viewBox="100 153 386 380" aria-hidden="true"><path fill="currentColor" d="M265 153 289 195 173 397H220L196 440H100Z"/><path fill="currentColor" d="M321 245 345 287 229 489H461L486 532H156Z"/></svg>';
@@ -159,7 +160,7 @@ function pTick(){const k=matchMedia('(prefers-reduced-motion: reduce)').matches?
 function prog(p,t){p=Math.max(pShown,Math.min(1,p));pShown=p;if(!LDV)return;if(!pRun&&pD<p){pRun=true;requestAnimationFrame(pTick)}
  if(p===0){pD=0;LDB.style.transform='scaleX(0)';LDP.textContent='0'}if(t&&LDT&&LDT.textContent!==t){LDT.classList.remove('in');void LDT.offsetWidth;LDT.textContent=t;LDT.classList.add('in')}}
 function splash(on){if(!LDV)return;LDV.classList.toggle('out',!on);document.documentElement.classList.toggle('loading',on)}
-const kind=()=>(innerWidth<=700||innerWidth/innerHeight<.75)?'m':'d';
+const kind=()=>PORT()?'m':'d';
 function still(why){SC.state='still';SC.why=why;if(R){try{R.dispose();R.forceContextLoss()}catch(e){}R.domElement.remove();R=null}
  let im=stage.querySelector('img.still');if(!im){im=new Image();im.className='still';im.alt='';im.decoding='async';stage.prepend(im)}
  const k=kind();im.src='f/'+k+'/000.webp';im.style.objectPosition=k==='d'?'66% 50%':'50% 50%';tag.style.opacity=0;prog(1);setTimeout(()=>splash(false),250)}
@@ -184,8 +185,8 @@ function applyTier(i){SC.tier=i;const t=SC.tiers[i],sun=W3.sun;R.setPixelRatio(t
  if(sun.shadow.mapSize.x!==t.sh){sun.shadow.mapSize.set(t.sh,t.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
 function size(){if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);frameCam(lastU<0?0:lastU)}
 function frameCam(u){const c=W3.cam,w=stage.clientWidth,h=stage.clientHeight;if(!c||!w||!h)return;
- if(w>700){c.aspect=w*1.32/h;c.fov=36;c.setViewOffset(w*1.32,h,0,0,w,h)}
- else{const k=Math.min(1,u/.15),cy=.68+(.34-.68)*k;c.aspect=w/(h*1.5);c.fov=66;c.setViewOffset(w,h*1.5,0,h*(.75-cy),w,h)}
+ if(!PORT()){c.aspect=w*1.32/h;c.fov=36;c.setViewOffset(w*1.32,h,0,0,w,h)}
+ else{const k=Math.min(1,u/.15),hd=$('.hd'),top=(hd?hd.offsetHeight:64)/h,cy=.68+((DOCK?(top+1-DOCK/h)/2:.34)-.68)*k;c.aspect=w/(h*1.5);c.fov=66;c.setViewOffset(w,h*1.5,0,h*(.75-cy),w,h)}
  c.updateProjectionMatrix()}
 const MAP_U=[0,.2,.4,.6,.8,1],MAP_S=[0,.06,.52,.875,.99,1];
 function storyS(){const st=$('#story'),r=st.getBoundingClientRect(),tot=r.height-innerHeight;const u=Math.min(1,Math.max(0,-r.top/Math.max(1,tot)));
@@ -538,7 +539,7 @@ const CK=[{s:0,p:[58,44,62],t:[4,0,0]},{s:.06,p:[17.5,5.8,23.2],t:[29,1.3,15.8]}
  {s:.42,p:[-14.7,5.3,.8],t:[-10.9,3.2,-6.2]},{s:.60,p:[-14.7,5.3,.8],t:[-10.9,3.2,-6.2]},{s:.68,f:[4,9,11],t:[0,1,0]},{s:.79,f:[6,8,9],t:[0,1,0]},
  {s:.85,p:[15,6.6,-2.2],t:[6,1,-13.2]},{s:.905,p:[15,6.6,-2.2],t:[6,1,-13.2]},{s:.95,f:[-3,5.5,8],t:[0,1,0]},{s:.975,p:[26.5,12,7],t:[32.5,.5,-5.5]},{s:1,p:[54.5,12.5,24],t:[43.5,1.8,-6],mp:[53,30,13],mt:[39,1.5,-6]}];
 const cP=new T.Vector3(),cT=new T.Vector3(),gP=new T.Vector3(),gT=new T.Vector3(),kP=new T.Vector3(),kT=new T.Vector3();let camInit=false,sS=-1;
-function key(k,o,t){if(k.f){o.copy(HP.position).add(_p.set(k.f[0],k.f[1],k.f[2]));t.copy(HP.position).add(_p.set(k.t[0],k.t[1],k.t[2]))}else{const m=k.mp&&innerWidth<=700;o.fromArray(m?k.mp:k.p);t.fromArray(m?k.mt:k.t)}}
+function key(k,o,t){if(k.f){o.copy(HP.position).add(_p.set(k.f[0],k.f[1],k.f[2]));t.copy(HP.position).add(_p.set(k.t[0],k.t[1],k.t[2]))}else{const m=k.mp&&PORT();o.fromArray(m?k.mp:k.p);t.fromArray(m?k.mt:k.t)}}
 function camTo(p,t,dt,snap){if(!camInit||snap){cP.copy(p);cT.copy(t);camInit=true}else{const k=1-Math.exp(-dt*3.2);cP.lerp(p,k);cT.lerp(t,k)}cam.position.copy(cP);cam.lookAt(cT)}
 let sGoal=0;
 function story(s,dt,snap){sGoal=s;sS=(sS<0||snap)?s:sS+(s-sS)*(1-Math.exp(-dt*4.5));applyHero(heroState(sS));
@@ -582,6 +583,35 @@ $('#svl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  $('#svimg').querySelectorAll('img').forEach((im,i)=>im.classList.toggle('on',i===ix))});
 const SEC=[['Food & Beverage','Lotti, scadenze e picchi stagionali','/campagne/food-beverage'],['Abbigliamento e fashion','Collezioni, resi e capi appesi',''],['Arredamento','Colli voluminosi e consegne',''],['Cosmetica','Tante referenze, confezioni curate',''],['E-commerce','Ordini singoli, spedizioni rapide','/servizi/logistica-per-ecommerce'],['Logistica di produzione','Materie prime e rifornimento delle linee','']];
 $('#sxl').innerHTML=SEC.map(v=>`<li>${v[2]?`<a href="${v[2]}">`:'<div>'}<b>${esc(v[0])}</b><span>${esc(v[1])}</span>${v[2]?'<em>Pagina dedicata →</em></a>':'</div>'}</li>`).join('');
+/* phones and portrait screens: the four phase cards leave the scene and sit in a dock in the lower third.
+   They move at their own pace, holding while the scene plays a phase and sliding to the next one at its turn,
+   and the camera frames the pallet in the free area above the dock (DOCK, read by frameCam) */
+{const story=$('#story'),P=[...story.querySelectorAll('.step:not(.hero)')].map(st=>[st,st.querySelector('.card')]).filter(x=>x[1]);
+ let dock=null,trk=null,bars=[],on=false,raf=0,rt=0;
+ const sm=x=>x*x*(3-2*x),cl=x=>Math.min(1,Math.max(0,x));
+ function build(){dock=document.createElement('div');dock.className='dock';
+  dock.innerHTML='<div class="dkp" aria-hidden="true">'+P.map(()=>'<i></i>').join('')+'</div><div class="dkv"><div class="dkt"></div></div>';
+  trk=dock.querySelector('.dkt');bars=[...dock.querySelectorAll('.dkp i')];
+  /* keyboard: a focused link in a card that is not on show brings its phase on screen */
+  dock.addEventListener('focusin',e=>{const i=P.findIndex(x=>x[1].contains(e.target));if(i<0)return;scrollTo(0,story.offsetTop+(story.offsetHeight-innerHeight)*(.2+.2*i))});
+  story.append(dock)}
+ function measure(){story.style.removeProperty('--dock');const m=Math.max(...P.map(x=>x[1].offsetHeight));
+  DOCK=Math.round(Math.min(innerHeight*.4,Math.max(180,m)));story.style.setProperty('--dock',DOCK+'px');rendered=false}
+ function upd(){if(!on)return;const[u]=storyS(),f=(u-.1)/.2,n=P.length;let e=0;
+  for(let j=1;j<n;j++)e+=sm(cl((f-j+.1)/.2));
+  trk.style.transform='translateY('+(-e*DOCK).toFixed(1)+'px)';
+  P.forEach((x,i)=>{x[1].style.opacity=cl(1-Math.abs(e-i)*1.4).toFixed(3)});
+  bars.forEach((b,i)=>b.style.setProperty('--p',cl(i<n-1?f-i:(f-i)/1.5).toFixed(3)));
+  dock.classList.toggle('on',u>=.07)}
+ function mode(){const p=PORT();
+  if(p!==on){on=p;
+   if(on){if(!dock)build();P.forEach(x=>trk.append(x[1]));story.classList.add('docked')}
+   else{P.forEach(x=>{x[0].append(x[1]);x[1].style.opacity=''});story.classList.remove('docked');story.style.removeProperty('--dock');DOCK=0;rendered=false}}
+  if(on)measure();upd()}
+ addEventListener('scroll',()=>{if(on&&!raf)raf=requestAnimationFrame(()=>{raf=0;upd()})},{passive:true});
+ addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(mode,120)});
+ if(document.fonts)document.fonts.ready.then(()=>{if(on){measure();upd()}});
+ mode()}
 /* in-page scroll */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:RM?'auto':'smooth'})});
 

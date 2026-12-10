@@ -85,6 +85,13 @@ I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-foo
 
 ## Come funziona la scena
 
+**Telefoni e schermi verticali.** Le schede delle quattro fasi (ricevimento, stoccaggio, picking,
+spedizione) non scorrono sopra la scena: stanno in una fascia fissa nel terzo basso dello schermo, con
+una barra di avanzamento. Ogni scheda resta ferma mentre la scena racconta la sua fase e passa alla
+successiva con una dissolvenza, a una velocità diversa da quella della pagina. La telecamera inquadra il
+pallet al centro dello spazio libero sopra la fascia. Su telefono in orizzontale e sugli schermi bassi le
+schede sono compatte, a sinistra, e il pallet resta a destra.
+
 La luce non è calcolata dal browser. In Blender, con il motore di path tracing Cycles, si calcolano
 sole, cielo, rimbalzi della luce e ombre morbide di tutto il magazzino fermo, e si salvano in
 texture (lightmap). Il browser con three.js disegna la geometria con quelle texture: l'aspetto è

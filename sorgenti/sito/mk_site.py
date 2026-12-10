@@ -197,6 +197,38 @@ def proto(src=''):
 
 SPEC = ('<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/"}},'
         '{"not":{"href_matches":"/?*"}},{"not":{"href_matches":"/questionario*"}}]},"eagerness":"moderate"}]}</script>')
+# home 3D story on phones and portrait screens: the phase cards go to a dock in the lower third (inserted by home())
+DOCKJS = r'''/* phones and portrait screens: the four phase cards leave the scene and sit in a dock in the lower third.
+   They move at their own pace, holding while the scene plays a phase and sliding to the next one at its turn,
+   and the camera frames the pallet in the free area above the dock (DOCK, read by frameCam) */
+{const story=$('#story'),P=[...story.querySelectorAll('.step:not(.hero)')].map(st=>[st,st.querySelector('.card')]).filter(x=>x[1]);
+ let dock=null,trk=null,bars=[],on=false,raf=0,rt=0;
+ const sm=x=>x*x*(3-2*x),cl=x=>Math.min(1,Math.max(0,x));
+ function build(){dock=document.createElement('div');dock.className='dock';
+  dock.innerHTML='<div class="dkp" aria-hidden="true">'+P.map(()=>'<i></i>').join('')+'</div><div class="dkv"><div class="dkt"></div></div>';
+  trk=dock.querySelector('.dkt');bars=[...dock.querySelectorAll('.dkp i')];
+  /* keyboard: a focused link in a card that is not on show brings its phase on screen */
+  dock.addEventListener('focusin',e=>{const i=P.findIndex(x=>x[1].contains(e.target));if(i<0)return;scrollTo(0,story.offsetTop+(story.offsetHeight-innerHeight)*(.2+.2*i))});
+  story.append(dock)}
+ function measure(){story.style.removeProperty('--dock');const m=Math.max(...P.map(x=>x[1].offsetHeight));
+  DOCK=Math.round(Math.min(innerHeight*.4,Math.max(180,m)));story.style.setProperty('--dock',DOCK+'px');rendered=false}
+ function upd(){if(!on)return;const[u]=storyS(),f=(u-.1)/.2,n=P.length;let e=0;
+  for(let j=1;j<n;j++)e+=sm(cl((f-j+.1)/.2));
+  trk.style.transform='translateY('+(-e*DOCK).toFixed(1)+'px)';
+  P.forEach((x,i)=>{x[1].style.opacity=cl(1-Math.abs(e-i)*1.4).toFixed(3)});
+  bars.forEach((b,i)=>b.style.setProperty('--p',cl(i<n-1?f-i:(f-i)/1.5).toFixed(3)));
+  dock.classList.toggle('on',u>=.07)}
+ function mode(){const p=PORT();
+  if(p!==on){on=p;
+   if(on){if(!dock)build();P.forEach(x=>trk.append(x[1]));story.classList.add('docked')}
+   else{P.forEach(x=>{x[0].append(x[1]);x[1].style.opacity=''});story.classList.remove('docked');story.style.removeProperty('--dock');DOCK=0;rendered=false}}
+  if(on)measure();upd()}
+ addEventListener('scroll',()=>{if(on&&!raf)raf=requestAnimationFrame(()=>{raf=0;upd()})},{passive:true});
+ addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(mode,120)});
+ if(document.fonts)document.fonts.ready.then(()=>{if(on){measure();upd()}});
+ mode()}
+'''
+
 # Google Consent Mode v2: everything denied until the visitor chooses; a saved choice (l83_consent, 6 months) applies at once.
 # It must stay before any Google tag. The banner itself is assets/consent.js.
 CONSENT_HEAD = ("<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}"
@@ -1109,6 +1141,13 @@ def home(single, base_css):
     s, n = re.subn(r"/\* menu \+ in-page scroll \*/\n.*?\$\('#notes'\)[^\n]*\n",
                    "/* in-page scroll */\ndocument.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:RM?'auto':'smooth'})});\n",
                    s, count=1, flags=re.S); assert n == 1
+    # phones and portrait screens (Ivan): the phase cards no longer scroll over the pallet
+    s = rep(s, "const MOB=matchMedia('(max-width: 700px)').matches;", "const MOB=matchMedia('(max-width: 700px)').matches;\nlet DOCK=0;const PORT=()=>innerWidth<innerHeight;")
+    s = rep(s, " if(w>700){c.aspect=w*1.32/h;c.fov=36;c.setViewOffset(w*1.32,h,0,0,w,h)}\n else{const k=Math.min(1,u/.15),cy=.68+(.34-.68)*k;",
+            " if(!PORT()){c.aspect=w*1.32/h;c.fov=36;c.setViewOffset(w*1.32,h,0,0,w,h)}\n else{const k=Math.min(1,u/.15),hd=$('.hd'),top=(hd?hd.offsetHeight:64)/h,cy=.68+((DOCK?(top+1-DOCK/h)/2:.34)-.68)*k;")
+    s = rep(s, "const m=k.mp&&innerWidth<=700;", "const m=k.mp&&PORT();")
+    s = rep(s, "const kind=()=>(innerWidth<=700||innerWidth/innerHeight<.75)?'m':'d';", "const kind=()=>PORT()?'m':'d';")
+    s = rep(s, "/* in-page scroll */\n", DOCKJS + "/* in-page scroll */\n")
     s, n = re.subn(r"\n/\* ---------- landing pages ---------- \*/\n.*?addEventListener\('hashchange',route\);route\(\);\n",
                    "\n/* the home page is the only page with the 3D scene */\nconst cur='home';sceneHome();\n", s, count=1, flags=re.S); assert n == 1
     # photos: brief, services (main picture and mobile thumbnails), the three entry cards
