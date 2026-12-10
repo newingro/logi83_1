@@ -73,7 +73,7 @@ class Flow{
    case 'privacy':return `<div class="fld" data-f="privacy"><label class="priv"><input type="checkbox" id="${id}" data-k="privacy"><span>Ho letto l'<a href="${PRIV}">informativa privacy</a> e acconsento a essere ricontattato.</span></label>${E}</div>`}
   return ''}
  render(){const D=this.D,st=D.steps[this.S],n=D.steps.length,b=this.box;
-  b.innerHTML=`<div class="fhd"><h2>${esc(D.title)}</h2>${n>1?`<span>Passo ${this.S+1} di ${n}</span>`:''}</div>${n>1?`<div class="prog" style="--n:${n}">${D.steps.map((s,i)=>`<i class="${i<=this.S?'on':''}"></i>`).join('')}</div><h3 style="font-size:20px;margin-bottom:16px">${esc(st.t)}</h3>`:'<div style="height:14px"></div>'}${st.f.map(f=>this.field(f)).join('')}<div class="fnav">${this.S?'<button type="button" class="btn ghost" data-prev>Indietro</button>':'<span></span>'}<button type="submit" class="btn">${this.S<n-1?'Avanti':'Invia'}</button></div><p class="fnote">Prototipo: i dati non vengono inviati né salvati.</p>`;
+  b.innerHTML=`<div class="fhd"><h2>${esc(D.title)}</h2>${n>1?`<span>Passo ${this.S+1} di ${n}</span>`:''}</div>${n>1?`<div class="prog" style="--n:${n}">${D.steps.map((s,i)=>`<i class="${i<=this.S?'on':''}"></i>`).join('')}</div><h3 style="font-size:20px;margin-bottom:16px">${esc(st.t)}</h3>`:'<div style="height:14px"></div>'}${st.f.map(f=>this.field(f)).join('')}<div class="fnav">${this.S?'<button type="button" class="btn ghost" data-prev>Indietro</button>':'<span></span>'}<button type="submit" class="btn">${this.S<n-1?'Avanti':'Invia'}</button></div>`;
   b.querySelectorAll('[data-k]').forEach(el=>{const v=this.A[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else if(el.type!=='file'&&v!=null)el.value=v});
   b.querySelectorAll('.seg input').forEach(el=>{const v=this.A[el.name];el.checked=Array.isArray(v)?v.includes(el.value):v===el.value});
   const p=b.querySelector('[data-prev]');if(p)p.addEventListener('click',()=>{this.read();this.S--;this.render()})}
@@ -84,12 +84,11 @@ class Flow{
   if(first){const i=first.querySelector('input,select,textarea');if(i)i.focus();return false}return true}
  result(){const A=this.A,k=this.D.route(A),r=RES[k],b=this.box;
   const params={pagina:this.src,esito:r[5]};['settore','valore','durata','ordini','mansione','sede','area','motivo','posti','persone'].forEach(x=>{if(A[x])params[x]=A[x]});
-  const dest=typeof r[6]==='function'?r[6](A):r[6];
+  if(window.dataLayer)dataLayer.push(Object.assign({event:r[4]},params));   // GA4 event; recipient and CRM stay in RES for the real backend
   const extra=k==='C'?'<a class="btn ghost" href="/servizi/consulenza-logistica">Scoprite la consulenza logistica</a>':k==='G'&&A.motivo==='Candidatura'?'<a class="btn ghost" href="/contatti/lavora-con-noi">Candidatevi dal modulo dedicato</a>':'';
   b.innerHTML=`<div class="res" aria-live="polite"><span class="badge ${r[0]}">${r[1]}</span><h2>${esc(r[2])}</h2><p>${A.nome?esc(A.nome.split(' ')[0])+', '+esc(r[3].charAt(0).toLowerCase()+r[3].slice(1)):esc(r[3])}</p>${k==='A'?`<div class="slots">${slots().map(s=>`<button type="button" data-slot="${esc(s)}">${esc(s)}</button>`).join('')}</div><p class="fnote slotok" aria-live="polite"></p>`:''}${extra}
-  <div class="back"><b>Dietro le quinte (solo nel prototipo)</b><dl><dt>Evento GA4</dt><dd>${r[4]}</dd><dt>Parametri</dt><dd>${esc(Object.entries(params).map(([a,v])=>a+': '+v).join(' · '))}</dd><dt>Destinatario</dt><dd>${esc(dest)}</dd><dt>CRM</dt><dd>${esc(r[7])}</dd></dl></div>
   ${this.D.steps.length>1?'<p class="fnote"><button type="button" class="btn ghost" data-again style="min-height:40px">Rivedi le risposte</button></p>':''}</div>`;
-  b.querySelectorAll('[data-slot]').forEach(x=>x.addEventListener('click',()=>{b.querySelectorAll('[data-slot]').forEach(y=>y.classList.toggle('on',y===x));b.querySelector('.slotok').textContent=`Call richiesta per ${x.dataset.slot}. Nel sito vero parte la conferma via email e l'invito a calendario.`}));
+  b.querySelectorAll('[data-slot]').forEach(x=>x.addEventListener('click',()=>{b.querySelectorAll('[data-slot]').forEach(y=>y.classList.toggle('on',y===x));b.querySelector('.slotok').textContent=`Call richiesta per ${x.dataset.slot}. Vi mandiamo la conferma via email con l'invito a calendario.`}));
   const ag=b.querySelector('[data-again]');if(ag)ag.addEventListener('click',()=>{this.S=0;this.render()});
   b.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
 }

@@ -4,7 +4,9 @@ Prototipo di design del nuovo sito di Logi83, multipagina. La home ha una scena 
 (three.js, luce calcolata con Cycles) che segue un pallet dal ricevimento alla spedizione mentre si
 scorre; le altre pagine hanno un'intestazione classica con immagine, menu a tendina e percorso.
 Non è il sito pubblicato: i moduli non inviano nulla, e testi, numeri e foto vanno validati con Logi83.
-Le pagine non mostrano più la barra del prototipo né le note gialle: l'elenco di cosa confermare o
+I moduli mostrano il percorso completo fino alla conferma, ma non inviano nulla: l'evento GA4 va in
+`dataLayer` se presente, e destinatari e CRM di ogni esito sono in `RES` dentro `site/forms.js`.
+Le pagine non mostrano più la barra del prototipo, le note gialle né gli avvisi nei moduli: l'elenco di cosa confermare o
 fornire, pagina per pagina, è in [`sorgenti/sito/note-da-validare.md`](sorgenti/sito/note-da-validare.md).
 
 ## Pagine
