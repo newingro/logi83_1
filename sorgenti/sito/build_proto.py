@@ -1,4 +1,4 @@
-"""Build index.html from src.html and (optionally) convert the Cycles renders to WebP.
+"""Build single.html (the one-page build that mk_site.py turns into the multipage site) from src.html and (optionally) convert the Cycles renders to WebP.
 usage: python3 build_proto.py [assets]"""
 import json, sys, os, re
 SP = '/tmp/claude-0/s/824075182483/scratchpad/'
@@ -71,5 +71,5 @@ src = src.replace('%%ALT%%', json.dumps(ALT, ensure_ascii=False)).replace('%%ALT
 src = src.replace('%%TAGS_D%%', json.dumps(tags('out_d', KD), separators=(',', ':'))).replace('%%TAGS_M%%', json.dumps(tags('out_m', KM), separators=(',', ':')))
 left = re.findall(r'%%[A-Za-z_]+%%', src)
 assert not left, left
-open(OUT + 'index.html', 'w', encoding='utf-8').write(src)
-print('index.html', len(src))
+open(SP + 'single.html', 'w', encoding='utf-8').write(src)
+print('single.html (input of mk_site.py)', len(src))

@@ -1,24 +1,42 @@
 # Logi83 — prototipo del nuovo sito
 
-Prototipo di design del nuovo sito di Logi83: home con una scena 3D in tempo reale (three.js, luce calcolata con Cycles) che
-segue un pallet dal ricevimento alla spedizione mentre si scorre, sezioni della home e quattro landing
-page (outsourcing, food & beverage, e-commerce, lavora con noi). Non è il sito pubblicato:
-i moduli non inviano nulla e le immagini sono rendering di un magazzino tipo.
+Prototipo di design del nuovo sito di Logi83, multipagina. La home ha una scena 3D in tempo reale
+(three.js, luce calcolata con Cycles) che segue un pallet dal ricevimento alla spedizione mentre si
+scorre; le altre pagine hanno un'intestazione classica con immagine, menu a tendina e percorso.
+Non è il sito pubblicato: i moduli non inviano nulla e le immagini sono rendering di un magazzino tipo.
+
+## Pagine
+
+| Sezione | Pagine |
+| --- | --- |
+| Home | `/` (scena 3D) |
+| Azienda | `/azienda`, `/azienda/chi-siamo`, `/azienda/mission-e-vision`, `/azienda/partners`, `/azienda/news` e tre articoli in `/azienda/news/…` |
+| Servizi | `/servizi`, `/servizi/logistica-e-deposito-merci`, `/servizi/consulenza-logistica`, `/servizi/logistica-in-outsourcing`, `/servizi/software-ai-per-la-logistica`, `/servizi/logistica-per-ecommerce` |
+| LogisticLab | `/logistic-lab`, `/logistic-lab/corsi` (corsi per magazzinieri e addetti alla logistica di magazzino) |
+| Contatti | `/contatti`, `/contatti/dove-siamo`, `/contatti/lavora-con-noi` |
+| Campagne | `/campagne/outsourcing`, `/campagne/food-beverage`, `/campagne/ecommerce`, `/campagne/lavora-con-noi` (landing senza menu, per gli annunci) |
+
+I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-food`, `/#lp-ecommerce`,
+`/#lp-lavora`) portano alle landing in `/campagne/`. Le pagine inesistenti mostrano `404.html`.
 
 ## Struttura
 
 | Percorso | Contenuto |
 | --- | --- |
-| `index.html` | Il prototipo (home + landing, navigazione con `#`), codice della scena 3D compreso |
+| `index.html` | La home, codice della scena 3D compreso |
+| `azienda/`, `servizi/`, `logistic-lab/`, `contatti/`, `campagne/`, `404.html` | Le altre pagine, HTML statico |
+| `assets/site.css` | Stile comune a tutte le pagine |
+| `assets/site.js` | Menu a tendina, menu mobile, animazioni allo scorrimento, mappa e filtri delle news |
+| `assets/forms.js` | Moduli a passi (analisi, preventivi, corsi, contatti, candidature): non inviano nulla |
 | `js/three.min.js` | three.js r149, caricato dalla schermata di caricamento |
 | `3d/scene.bgz` (`scene.bin`) | Geometria del magazzino compressa con meshoptimizer (+ gzip), carrello animato, sonda di luce |
 | `3d/scene.json` | Materiali, gruppi di disegno, scheletro del carrello |
 | `3d/lm/` | Lightmap calcolate con Cycles: 4096 px per i computer, 2048 px per telefoni e tablet |
 | `3d/tex/` | Texture dei materiali (cartoni, legno, pavimento, insegne) |
 | `f/d/000.webp`, `f/m/000.webp` | Immagine renderizzata mostrata al posto del 3D sui dispositivi troppo lenti |
-| `img/` | Rendering usati nelle sezioni e nelle landing |
+| `img/` | Rendering usati nelle pagine, loghi delle certificazioni e dei partner (`img/loghi/`), schema del software |
 | `questionario/` | Questionario per il nuovo sito (le risposte si salvano solo nella versione su Claude) |
-| `sorgenti/sito/` | Template e script che generano `index.html` (`baked_scene.js` è la scena) |
+| `sorgenti/sito/` | Template e script che generano il sito (`baked_scene.js` è la scena, `mk_site.py` le pagine, `site/` stile e script comuni, `test/` i controlli) |
 | `sorgenti/rendering/` | Script Blender: scena, rendering Cycles, bake delle luci (`lm_*.py`), esportazione per il web |
 
 ## Come funziona la scena
@@ -51,6 +69,20 @@ da ferma non consuma nulla. Se i tempi peggiorano scende di un livello da sola.
 Parametri di prova nell'indirizzo: `?q=0` (livello più alto), `?q=3`, `?q=still` (immagine fissa),
 `?lm=2048` o `?lm=4096` (risoluzione delle lightmap), `?gpu=1` (ignora il controllo sul rendering
 software). In console, `__scene()` mostra livello, tempi misurati, triangoli e chiamate di disegno.
+
+## Come si genera il sito
+
+Dalla cartella degli script:
+
+1. `transform.py`: dal template `src.before-prerender.html` crea `src.html`.
+2. `build_proto.py`: aggiunge la scena 3D e crea `single.html`, la home completa in un unico file.
+3. `mk_site.py`: da `single.html` crea la home multipagina e genera tutte le altre pagine con
+   intestazione, menu, piè di pagina, stile (`site/pages.css`) e script comuni (`site/site.js`,
+   `site/forms.js`). Contenuti, menu e testi delle pagine sono in questo file.
+
+I controlli in `test/` usano Playwright: `serve.py` simula gli indirizzi puliti di Vercel,
+`test.js` apre ogni pagina su computer e telefono e cerca errori, link rotti, id duplicati e
+contenuti che escono dallo schermo.
 
 ## Pubblicazione
 
