@@ -1,14 +1,8 @@
-/* Logi83 prototype: shared behaviour for every page (menus, notes, counters, reveals, map) */
+/* Logi83: shared behaviour for every page (menus, counters, reveals, map) */
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root=document.documentElement;
-
-/* prototype notes: on/off, remembered across pages */
-const nt=$('#notes');
-let off=false;try{off=localStorage.getItem('l83-notes')==='0'}catch(e){}
-document.body.classList.toggle('nonotes',off);
-if(nt){nt.checked=!off;nt.addEventListener('change',()=>{document.body.classList.toggle('nonotes',!nt.checked);try{localStorage.setItem('l83-notes',nt.checked?'1':'0')}catch(e){}})}
 
 /* header: shadow once the page scrolls */
 const hd=$('.hd');

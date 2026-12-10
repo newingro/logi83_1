@@ -3,7 +3,7 @@ Reads the single-page build (single.html, written by build_proto.py), turns it i
 and generates every other page of the site plus the campaign landing pages, with a shared header
 (mega menu), page template, footer, CSS and JS.  usage: python3 mk_site.py"""
 import json, os, re, base64, hashlib, shutil
-from html import escape as E
+from html import escape as E, unescape
 
 SP = '/tmp/claude-0/s/824075182483/scratchpad/'
 OUT = '/home/user/logi83-prototipo/'
@@ -122,7 +122,8 @@ def make_photos():
             r = im if w == im.width else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
             r.save(dst, 'WEBP', quality=80, method=6)
 SZ = {'hero': '(max-width: 980px) 92vw, 560px', 'half': '(max-width: 980px) 92vw, 600px', 'wide': '(max-width: 1240px) 92vw, 1200px',
-      'card': '(max-width: 980px) 92vw, 660px', 'menu': '300px', 'thumb': '(max-width: 980px) 80vw, 300px'}
+      'card': '(max-width: 980px) 92vw, 660px', 'menu': '300px', 'thumb': '(max-width: 980px) 80vw, 300px',
+      'story': '(max-width: 700px) 76px, 430px', 'side': '(max-width: 900px) 92vw, 540px'}
 def pic(k, sizes='half', alt=None, lazy=True, cls=''):
     n, a, pos = FOTO[k]
     return ('<img src="/img/foto/%s-1024.webp" srcset="%s" sizes="%s" width="1536" height="1024" alt="%s"%s style="object-position:%s;background-color:%s"%s decoding="async">') % (
@@ -219,7 +220,7 @@ def write(url, html):
 DIRS = {'/azienda', '/servizi', '/logistic-lab', '/contatti', '/azienda/news'}
 
 def page(url, title, desc, sec, main, forms=False):
-    html = head(title + ' · Logi83', desc) + '<body>\n<a class="skip" href="#main">Vai al contenuto</a>\n' + proto() + '\n' + header(sec, url) + \
+    html = head(title + ' · Logi83', desc) + '<body>\n<a class="skip" href="#main">Vai al contenuto</a>\n' + header(sec, url) + \
         '\n<main id="main">\n' + main + '\n</main>\n' + footer() + '\n' + scripts(forms or 'data-form=' in main) + '\n</body>\n</html>\n'
     write(url, html)
 
@@ -827,14 +828,14 @@ def p_landing(k):
         ''.join('<div><b>%s</b><p>%s</p></div>' % (E(a), E(b)) for a, b in L['steps']), ''.join('<details><summary>%s</summary><p>%s</p></details>' % (E(q), a) for q, a in L['faq']), E(L['cta']))
     hd = '<header class="hd min"><div class="wrap hdw"><a class="logo" href="/" aria-label="Logi83">%s<b>LOGI83</b></a><a class="htel" style="display:inline-flex" href="%s">%s%s</a></div></header>' % (MARK, TELH, ico('phone'), TEL)
     ft = '<footer class="lfoot"><div class="wrap">LOGI 83 – Servizi Outsourcing S.r.l. · P.IVA 05800990482 · %s · <a href="%s">Privacy Policy</a> · <a href="/">Sito</a></div></footer>' % (ADDR, PRIV)
-    pb = proto('Pagina di atterraggio. ' + L['src']).replace('<a href="/campagne/%s">' % k, '<a class="on" href="/campagne/%s" aria-current="page">' % k)
-    html = head(L['h1'] + ' · Logi83', L['sub']) + '<body>\n' + pb + '\n' + hd + '\n<main id="main">\n' + m + '\n</main>\n' + ft + '\n' + scripts(True) + '\n</body>\n</html>\n'
+    LANDNOTE.append(('/campagne/' + k, 'Pagina di atterraggio. ' + L['src']))
+    html = head(L['h1'] + ' · Logi83', L['sub']) + '<body>\n' + hd + '\n<main id="main">\n' + m + '\n</main>\n' + ft + '\n' + scripts(True) + '\n</body>\n</html>\n'
     write('/campagne/' + k, html)
 
 def p_404():
     m = ('<section class="sec"><div class="wrap nf"><b>404</b><h1 class="h2" style="margin-top:12px">Questa pagina non esiste</h1><p class="intro">Forse è stata spostata nel nuovo sito. Ripartite da qui:</p>'
          '<div class="ctas" style="margin-top:24px"><a class="btn" href="/">Home</a><a class="btn ghost" href="/servizi">Servizi</a><a class="btn ghost" href="/contatti">Contatti</a></div></div></section>')
-    html = head('Pagina non trovata · Logi83', 'Pagina non trovata') + '<body>\n' + proto() + '\n' + header(None, '') + '\n<main id="main">\n' + m + '\n</main>\n' + footer() + '\n' + scripts() + '\n</body>\n</html>\n'
+    html = head('Pagina non trovata · Logi83', 'Pagina non trovata') + '<body>\n' + header(None, '') + '\n<main id="main">\n' + m + '\n</main>\n' + footer() + '\n' + scripts() + '\n</body>\n</html>\n'
     open(OUT + '404.html', 'w', encoding='utf-8').write(html)
 
 # ------------------------------------------------------------------ home: the single-page build becomes the 3D home
@@ -851,8 +852,8 @@ def home(single, base_css):
     redirect = ("<script>(function(){var m={'lp-outsourcing':'/campagne/outsourcing','lp-food':'/campagne/food-beverage','lp-ecommerce':'/campagne/ecommerce','lp-lavora':'/campagne/lavora-con-noi'},"
                 "h=location.hash.slice(1);if(m[h])location.replace(m[h]);document.documentElement.classList.add('js')})()</script>\n")
     s = rep(s, '</head>', redirect + SPEC + '\n</head>')
-    s = re.sub(r'<div class="proto">.*?</div>\n</div>\n\n<div id="r-home">', lambda m: proto() + '\n<a class="skip" href="#main">Vai al contenuto</a>\n<div id="r-home">', s, count=1, flags=re.S)
-    assert '<div class="proto"><div class="pw">' in s
+    s = re.sub(r'<div class="proto">.*?</div>\n</div>\n\n<div id="r-home">', lambda m: '<a class="skip" href="#main">Vai al contenuto</a>\n<div id="r-home">', s, count=1, flags=re.S)
+    assert 'class="proto"' not in s
     s, n = re.subn(r'<header class="sh">.*?</header>', lambda m: header(None, '/') + '\n<main id="main">', s, count=1, flags=re.S); assert n == 1
     s, n = re.subn(r'<footer class="foot band">.*?</footer>', lambda m: '</main>\n' + footer(), s, count=1, flags=re.S); assert n == 1
     s = rep(s, '<div id="r-lp" hidden></div>\n', '')
@@ -890,7 +891,13 @@ def home(single, base_css):
                    "\n/* the home page is the only page with the 3D scene */\nconst cur='home';sceneHome();\n", s, count=1, flags=re.S); assert n == 1
     # photos: brief, services (main picture and mobile thumbnails), the three entry cards
     s, n = re.subn(r'<figure class="bimg"><img src="img/wide\.webp"[^>]*><figcaption class="cap">[^<]*</figcaption></figure>',
-                   lambda m: '<figure class="bimg">%s</figure>' % pic('polo', 'wide'), s, count=1); assert n == 1
+                   lambda m: '<figure class="bimg">%s</figure>' % pic('soppalco', 'wide'), s, count=1); assert n == 1
+    for step, k in (('Ricevimento', 'squadra'), ('Stoccaggio', 'corsia'), ('Picking', 'formazione'), ('Spedizione', 'tablet')):
+        s = rep(s, '<div class="card"><span class="kicker">%s</span>' % step,
+                '<div class="card cardp"><figure class="cimg">%s</figure><span class="kicker">%s</span>' % (pic(k, 'story', alt=''), step))
+    s = rep(s, 'Organizziamo il magazzino intorno a come lavora il vostro settore.</p>',
+            'Organizziamo il magazzino intorno a come lavora il vostro settore.</p>\n  <figure class="sxim">%s</figure>' % pic('layout', 'side', alt=''))
+    s = rep(s, '<div class="map" id="map"></div>', '<div class="netl"><div class="map" id="map"></div><figure class="netim">%s</figure></div>' % pic('polo', 'side', alt=''))
     s = rep(s, "SVC.map((v,i)=>`<img src=\"img/${v[0]}.webp\" width=\"1200\" height=\"900\" alt=\"${esc(ALT[v[0]])}\" loading=\"lazy\" decoding=\"async\"${i?'':' class=\"on\"'}>`).join('')+'<figcaption class=\"cap\">Rendering</figcaption>';",
             "SVC.map((v,i)=>i?v[5]:v[5].replace('<img ','<img class=\"on\" ')).join('');")
     s = rep(s, '<img class="thumb" src="img/${v[0]}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">', '${v[6]}')
@@ -905,10 +912,44 @@ def home(single, base_css):
     open(OUT + 'index.html', 'w', encoding='utf-8').write(s)
     PAGES['/'] = 'index.html'
 
+# ------------------------------------------------------------------ notes
+LANDNOTE = []   # what each campaign landing is for, once shown in the prototype bar
+NOTE_RE = re.compile(r'<section class="sec tight"><div class="wrap"><span class="pn">(.*?)</span></div></section>'
+                     r'|<p><span class="pn">(.*?)</span></p>|(?:<br>)?<span class="pn">(.*?)</span>', re.S)
+def strip_notes():
+    """The yellow notes are off the site: their text goes to sorgenti/sito/note-da-validare.md."""
+    out = ['# Note da validare con Logi83', '',
+           'Queste note erano nel prototipo come etichette gialle. Sono state tolte dalle pagine:',
+           'qui restano le cose da confermare o fornire prima della pubblicazione.', '',
+           '- **Tutto il sito**: testi, numeri e foto da validare con Logi83. Le foto sono illustrative finché Logi83 non le approva o le sostituisce con foto delle proprie sedi.']
+    files = [('/' if u == '/' else u, f) for u, f in PAGES.items()] + [('404', '404.html')]
+    seen = {}
+    for u, f in files:
+        h = open(OUT + f, encoding='utf-8').read()
+        notes = [re.sub(r'<[^>]+>', '', next(g for g in m.groups() if g is not None)) for m in NOTE_RE.finditer(h)]
+        h = NOTE_RE.sub('', h)
+        assert 'class="pn"' not in h and 'class="proto"' not in h, f
+        open(OUT + f, 'w', encoding='utf-8').write(h)
+        for t in notes:
+            t = unescape(t).strip()
+            seen.setdefault(t, []).append(u)
+    for u, t in LANDNOTE:
+        seen.setdefault(unescape(re.sub(r'<[^>]+>', '', t)).strip(), []).append(u)
+    for t in ('Prototipo: scorrete, la scena 3D segue un pallet dal ricevimento alla spedizione.', 'Foto da validare con Logi83 prima della pubblicazione.'):
+        seen.pop(t)   # a usage hint, and a note the first line already covers
+    out.append('')
+    for t, us in seen.items():
+        out.append('- %s  \n  Pagine: %s' % (t, ', '.join('`%s`' % x for x in us)))
+    open(SP + 'note-da-validare.md', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+    print(sum(len(v) for v in seen.values()), 'notes removed,', len(seen), 'distinct')
+
 # ------------------------------------------------------------------ build
 def main():
     single = open(SP + 'single.html', encoding='utf-8').read()
     base_css = re.search(r'<style>\n(.*?)</style>', single, re.S).group(1)
+    base_css = re.sub(r'/\* prototype bar \*/\n.*?(?=/\* site header \*/)', '', base_css, count=1, flags=re.S)
+    base_css = base_css.replace('.dark .pn{margin-top:22px}\n', '')
+    assert '.proto' not in base_css and '.pn{' not in base_css
     css = base_css + open(SITE + 'pages.css', encoding='utf-8').read()
     js, fjs = open(SITE + 'site.js', encoding='utf-8').read(), open(SITE + 'forms.js', encoding='utf-8').read()
     for d in ('azienda', 'servizi', 'logistic-lab', 'contatti', 'campagne', 'assets'):
@@ -930,6 +971,7 @@ def main():
     p_lab(); p_corsi(); p_contatti(); p_dove(); p_lavora()
     for k in LP: p_landing(k)
     p_404()
+    strip_notes()
     json.dump(PAGES, open(SP + 'pages.json', 'w'), indent=1)
     used = ''.join(open(OUT + p, encoding='utf-8').read() for p in list(PAGES.values()) + ['404.html'])
     for f in sorted(os.listdir(OUT + 'img')):

@@ -4,6 +4,8 @@ Prototipo di design del nuovo sito di Logi83, multipagina. La home ha una scena 
 (three.js, luce calcolata con Cycles) che segue un pallet dal ricevimento alla spedizione mentre si
 scorre; le altre pagine hanno un'intestazione classica con immagine, menu a tendina e percorso.
 Non è il sito pubblicato: i moduli non inviano nulla, e testi, numeri e foto vanno validati con Logi83.
+Le pagine non mostrano più la barra del prototipo né le note gialle: l'elenco di cosa confermare o
+fornire, pagina per pagina, è in [`sorgenti/sito/note-da-validare.md`](sorgenti/sito/note-da-validare.md).
 
 ## Pagine
 
@@ -14,7 +16,7 @@ Non è il sito pubblicato: i moduli non inviano nulla, e testi, numeri e foto va
 | Servizi | `/servizi`, `/servizi/logistica-e-deposito-merci`, `/servizi/consulenza-logistica`, `/servizi/logistica-in-outsourcing`, `/servizi/software-ai-per-la-logistica`, `/servizi/logistica-per-ecommerce` |
 | LogisticLab | `/logistic-lab`, `/logistic-lab/corsi` (corsi per magazzinieri e addetti alla logistica di magazzino) |
 | Contatti | `/contatti`, `/contatti/dove-siamo`, `/contatti/lavora-con-noi` |
-| Campagne | `/campagne/outsourcing`, `/campagne/food-beverage`, `/campagne/ecommerce`, `/campagne/lavora-con-noi` (landing senza menu, per gli annunci) |
+| Campagne | `/campagne/outsourcing`, `/campagne/food-beverage`, `/campagne/ecommerce`, `/campagne/lavora-con-noi` (landing senza menu, per gli annunci: dal sito si arriva solo a outsourcing, dal piè di pagina, e a food-beverage, dai settori in home; le altre si aprono dal loro indirizzo) |
 
 I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-food`, `/#lp-ecommerce`,
 `/#lp-lavora`) portano alle landing in `/campagne/`. Le pagine inesistenti mostrano `404.html`.
