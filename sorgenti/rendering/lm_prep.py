@@ -23,7 +23,7 @@ def fk(i):
     for n in root['wheels']:
         piv = O[n]; t = piv.children[0]; st = abs(piv.location.x + 1.12) < .01
         wh.append((piv, t, .25 if st else .31, st, 1 if piv.location.y > 0 else -1))
-    return {'root': root, 'inner': O['FK%d_inner' % i], 'car': O['FK%d_car' % i], 'wheels': wh}
+    return {'root': root, 'inner': O['FK%d_inner' % i], 'mid': O.get('FK%d_mid' % i), 'car': O['FK%d_car' % i], 'chn': O.get('FK%d_chn' % i), 'wheels': wh}
 FK = [fk(i) for i in range(4)]
 f = META['frames'][24]; t = f['t']
 for i, p in enumerate(f['pats']): PR.pose_fork(FK[i + 1], p['x'], -p['z'], p['th'], 0, 0, p['h'])
@@ -57,10 +57,11 @@ for o in sc.objects:
     while top.parent: top = top.parent
     person = top.name.startswith(('PICK', 'IDLE', 'DRV')) or o.name.startswith('DRV')
     if person or o.name.startswith('TW'):
+        heavy = o.name.startswith('TW') or o.name.endswith(('_body', '_vest'))   # boots, helmets and hair keep one level
         for m in o.modifiers:
-            if m.type == 'SUBSURF': m.levels = 0; m.render_levels = 0
+            if m.type == 'SUBSURF': m.levels = m.render_levels = 0 if heavy else min(m.levels, 1)
     if person and o.name.endswith('_body'):
-        d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = .35
+        d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = .65
 bpy.context.view_layer.update()
 # ---------- world-space copies of every static mesh ----------
 dg = bpy.context.evaluated_depsgraph_get()

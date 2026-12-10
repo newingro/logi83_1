@@ -189,15 +189,16 @@ r = O['FK0']; wheels = []
 for n in r['wheels']:
     piv = O[n]; t = piv.children[0]; st = abs(piv.location.x + 1.12) < .01
     wheels.append((piv, t, .25 if st else .31, st, 1 if piv.location.y > 0 else -1))
-F = {'root': r, 'inner': O['FK0_inner'], 'car': O['FK0_car'], 'wheels': wheels}
+F = {'root': r, 'inner': O['FK0_inner'], 'mid': O['FK0_mid'], 'car': O['FK0_car'], 'chn': O['FK0_chn'], 'wheels': wheels}
 PR.pose_fork(F, 0, 0, 0, 0, 0, 0)
+O['FK0_chn'].location = (0, 0, 0); O['FK0_chn'].scale = (1, 1, 1)   # the browser places and stretches the chains (pose())
 O['HERO_PAL'].location = (0, 0, 0); O['HERO_PAL'].rotation_euler = (0, 0, 0)
 for o in O:
     if o.name in HERO and o.type == 'MESH':
         for md in o.modifiers:
-            if md.type == 'SUBSURF' and ('DRV0' in o.name): md.levels = 0
+            if md.type == 'SUBSURF' and ('DRV0' in o.name): md.levels = 0 if o.name.endswith(('_body', '_vest')) else min(md.levels, 1)
 bpy.context.view_layer.update()
-NODES = {'root': r, 'inner': O['FK0_inner'], 'car': O['FK0_car'], 'pal': O['HERO_PAL']}
+NODES = {'root': r, 'inner': O['FK0_inner'], 'mid': O['FK0_mid'], 'car': O['FK0_car'], 'chn': O['FK0_chn'], 'pal': O['HERO_PAL']}
 for i, (piv, t, rad, st, side) in enumerate(wheels): NODES['piv%d' % i] = piv; NODES['tire%d' % i] = t
 def anim_node(o):
     while o is not None:
@@ -207,7 +208,7 @@ def anim_node(o):
     return None
 RIG = {}
 for k, v in NODES.items():
-    par = 'root' if k in ('inner', 'car') or k.startswith('piv') else ('piv' + k[4:] if k.startswith('tire') else None)
+    par = 'root' if k in ('inner', 'mid', 'car', 'chn') or k.startswith('piv') else ('piv' + k[4:] if k.startswith('tire') else None)
     W = v.matrix_world.copy()
     rest = Matrix.Identity(4)
     if k.startswith('tire'): rest = v.matrix_basis.to_3x3().to_4x4()  # rest rotation (0 or pi about z) is re-applied by the animation

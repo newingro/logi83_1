@@ -110,6 +110,7 @@ def simple(name, col, rough=.5, metal=0.0, **kw):
 HIVIS = (0.78, 0.95, 0.02, 1)
 NAVY = (0.018, 0.026, 0.05, 1)
 CHAR = (0.045, 0.047, 0.05, 1)
+HAIR = [(0.022, 0.014, 0.009, 1), (0.01, 0.008, 0.007, 1), (0.06, 0.035, 0.018, 1), (0.035, 0.024, 0.016, 1)]
 
 def make_human(name, sex='m', tone=(0.62, 0.40, 0.29, 1), helmet=(0.92, 0.92, 0.9, 1), height=0.0, muscle=0.2, weight=0.15,
                shirt=NAVY, trousers=CHAR, vest=True, collection=None):
@@ -145,8 +146,9 @@ def make_human(name, sex='m', tone=(0.62, 0.40, 0.29, 1), helmet=(0.92, 0.92, 0.
             'eye': simple('eye', (0.06, 0.04, 0.03, 1), .15)}
     order = ['skin', 'hand', 'boot', 'legs', 'sleeve', 'torso', 'eye']
     for k in order: me.materials.append(mats[k])
-    poly_region = []
+    poly_region = []; poly_head = []
     for pi, i in enumerate(keep):
+        poly_head.append(FG[i] == 'body' and sum(dom.get(v, ('', 0))[0] == 'head' for v in F[i]) * 2 > len(F[i]))
         if FG[i] != 'body': r = 'eye'
         else:
             cnt = {}
@@ -158,12 +160,12 @@ def make_human(name, sex='m', tone=(0.62, 0.40, 0.29, 1), helmet=(0.92, 0.92, 0.
     vreg = {}
     for vi, (b, w) in dom.items():
         if vi in remap: vreg[remap[vi]] = _region(b)
-    OFF = {'legs': .017, 'torso': .013, 'sleeve': .012, 'hand': .003, 'boot': 0.0, 'skin': 0.0}
+    OFF = {'legs': .04, 'torso': .032, 'sleeve': .026, 'hand': .003, 'boot': 0.0, 'skin': 0.0}
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bm.normal_update()
     nb = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
     co = [v.co.copy() for v in bm.verts]; nr = [v.normal.copy() for v in bm.verts]
     cloth = [vreg.get(i, 'skin') in ('legs', 'torso', 'sleeve') for i in range(len(co))]
-    for it in range(6):
+    for it in range(16):
         new = co[:]
         for i, c in enumerate(cloth):
             if c and nb[i]:
@@ -203,6 +205,15 @@ def make_human(name, sex='m', tone=(0.62, 0.40, 0.29, 1), helmet=(0.92, 0.92, 0.
         dl = [f for f, k in zip(bm.faces, keepf) if not k]
         bmesh.ops.delete(bm, geom=dl, context='FACES')
         bm.normal_update()
+        # relax the ragged face-cut border into a clean hem
+        bound = [v for v in bm.verts if v.is_boundary]
+        for it in range(12):
+            new = {}
+            for v in bound:
+                nbs = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
+                if len(nbs) == 2: new[v] = v.co.lerp((nbs[0].co + nbs[1].co) / 2, .5)
+            for v, c in new.items(): v.co = c
+        bm.normal_update()
         for v in bm.verts: v.co += v.normal * .012
         vm = bpy.data.meshes.new(name + '_vest'); bm.to_mesh(vm); bm.free()
         vm.materials.clear(); vm.materials.append(striped_mat('hivis', HIVIS, .62, [(1.02, 1.07), (1.24, 1.29)]))
@@ -217,7 +228,7 @@ def make_human(name, sex='m', tone=(0.62, 0.40, 0.29, 1), helmet=(0.92, 0.92, 0.
         for ni, oi in enumerate(keepv):
             for ge in me.vertices[oi].groups:
                 vo.vertex_groups[ge.group].add([ni], ge.weight, 'REPLACE')
-        so = vo.modifiers.new('sol', 'SOLIDIFY'); so.thickness = .006; so.offset = -1
+        so = vo.modifiers.new('sol', 'SOLIDIFY'); so.thickness = .008; so.offset = -1
         a2 = vo.modifiers.new('arm', 'ARMATURE'); a2.object = ao
         vo.modifiers.move(1, 0)
         s2 = vo.modifiers.new('sub', 'SUBSURF'); s2.levels = 1; s2.render_levels = 1
@@ -228,22 +239,24 @@ def make_human(name, sex='m', tone=(0.62, 0.40, 0.29, 1), helmet=(0.92, 0.92, 0.
         dirv = Vector((t.x - h.x, t.y - h.y, 0)).normalized()
         L = .30; Wd = .118
         bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
-        bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True)
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=4, use_grid_fill=True)
         for v in bm.verts:
-            x, y, z = v.co  # -.5..5
-            zz = z + .5
-            top = .095 if x > .1 else .17        # low toe box, high ankle collar
-            if x > .1: top = .095 - (x - .1) * .09
-            v.co = Vector(((x) * L, y * Wd * (1 - .25 * max(0, x - .2)), zz * top))
+            x, y, z = v.co  # -.5..5, heel at x=-.5
+            u = x + .5; zz = z + .5
+            sm = lambda a, b, t: min(1, max(0, (t - a) / (b - a))) ** 2 * (3 - 2 * min(1, max(0, (t - a) / (b - a))))
+            top = .17 - .075 * sm(.32, .62, u)                       # ankle shaft, then the toe box
+            top *= 1 - .3 * sm(.8, 1, u) * (1 - abs(y) * 1.2)        # toe rounds down
+            w = Wd * (.9 + .1 * math.sin(math.pi * min(1, u * 1.3))) * (1 - .5 * sm(.78, 1, u) ** 1.5)
+            v.co = Vector((x * L, y * w, zz * top))
         bm.to_mesh(bpy.data.meshes.new('tmp')) if False else None
         bm_me = bpy.data.meshes.new(name + '_boot' + side); bm.to_mesh(bm_me); bm.free()
-        bm_me.materials.append(simple('boot', (0.025, 0.022, 0.02, 1), .45))
+        bm_me.materials.append(simple('boot', (0.03, 0.022, 0.016, 1), .5))
         for p in bm_me.polygons: p.use_smooth = True
         bo = bpy.data.objects.new(name + '_boot' + side, bm_me); col.objects.link(bo)
         sb = bo.modifiers.new('sub', 'SUBSURF'); sb.levels = 2; sb.render_levels = 2
         # sole
         so_me = bpy.data.meshes.new(name + '_sole' + side); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
-        for v in bm.verts: v.co = Vector((v.co.x * (L + .012), v.co.y * (Wd + .012), (v.co.z + .5) * .028))
+        for v in bm.verts: v.co = Vector((v.co.x * (L + .014), v.co.y * (Wd + .014), (v.co.z + .5) * .032))
         bm.to_mesh(so_me); bm.free(); so_me.materials.append(simple('sole', (0.012, 0.012, 0.012, 1), .8))
         sol = bpy.data.objects.new(name + '_sole' + side, so_me); col.objects.link(sol)
         sb2 = sol.modifiers.new('bev', 'BEVEL'); sb2.width = .008; sb2.segments = 2
@@ -291,6 +304,33 @@ def make_human(name, sex='m', tone=(0.62, 0.40, 0.29, 1), helmet=(0.92, 0.92, 0.
         o.parent = ao; o.parent_type = 'BONE'; o.parent_bone = 'head'
         bpy.context.view_layer.update()
         o.matrix_world = Matrix.Translation(c + Vector((0, 0, dz)))
+    # hair: scalp faces of the head (not the face), lifted off the skin; women get a low bun under the helmet
+    hcol = HAIR[int(abs(tone[0] * 97 + tone[1] * 53)) % len(HAIR)]
+    hj = J['head____head']; crown = J['head____tail']
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bm.normal_update()
+    keepf = []
+    for f, ish in zip(bm.faces, poly_head):
+        c = f.calc_center_median(); n = f.normal
+        keepf.append(ish and c.z > hj.z + .055 and (n.x < .25 or c.z > crown.z - .05) and not (n.x > .1 and c.z < hj.z + .11))
+    bmesh.ops.delete(bm, geom=[f for f, k in zip(bm.faces, keepf) if not k], context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.normal_update()
+    for v in bm.verts: v.co += v.normal * .005
+    hme = bpy.data.meshes.new(name + '_hair'); bm.to_mesh(hme); bm.free()
+    hme.materials.clear(); hme.materials.append(simple('hair_%02d%02d%02d' % tuple(int(c * 999) % 100 for c in hcol[:3]), hcol, .58))
+    for p in hme.polygons: p.material_index = 0; p.use_smooth = True
+    hairs = [bpy.data.objects.new(name + '_hair', hme)]
+    if sex == 'f':
+        bmb = bpy.data.meshes.new(name + '_bun'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1)
+        for v in bm.verts: v.co = Vector((v.co.x * .048, v.co.y * .052, v.co.z * .056))
+        bm.to_mesh(bmb); bm.free(); bmb.materials.append(hme.materials[0])
+        for p in bmb.polygons: p.use_smooth = True
+        bo = bpy.data.objects.new(name + '_bun', bmb); bo.location = hj.lerp(crown, .35) + Vector((-.11, 0, -.01)); hairs.append(bo)
+    for o in hairs:
+        col.objects.link(o); w = o.matrix_world.copy() if o.name.endswith('_bun') else Matrix.Identity(4)
+        if o.name.endswith('_bun'): w = Matrix.Translation(o.location)
+        o.parent = ao; o.parent_type = 'BONE'; o.parent_bone = 'head'
+        bpy.context.view_layer.update(); o.matrix_world = w
     # sole offset: lowest mesh point minus lowest foot-bone point (rest)
     fz = min(min(ao.data.bones[b].head_local.z, ao.data.bones[b].tail_local.z) for b in ao.data.bones.keys() if b.startswith(('foot', 'toe')))
     ao['sole'] = min(v.co.z for v in me.vertices) - fz

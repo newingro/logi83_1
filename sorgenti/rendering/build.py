@@ -136,6 +136,9 @@ for g in groups:
         bpy.ops.mesh.primitive_cube_add(size=1, location=(29.78, cy + s * 1.66, 3.62)); e = bpy.context.object; e.scale = (.36, .05, .5); e.data.materials.append(stm)
     bpy.ops.mesh.primitive_cube_add(size=1, location=(29.9, cy, 3.47)); e = bpy.context.object; e.scale = (.06, 3.2, .05); e.data.materials.append(stm)
 print('COILS', groups)
+# ---------- sign board on the columns, detailed tractor cabs ----------
+import fixes as FX
+FX.sign_panel(); FX.truck_cabs()
 # ---------- camera ----------
 cd = bpy.data.cameras.new('Cam'); co = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(co); sc.camera = co
 cd.sensor_fit = 'VERTICAL'; cd.clip_start = .1; cd.clip_end = 900

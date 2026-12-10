@@ -176,6 +176,8 @@ function sunAt(x,z){const fx=clamp((x-SV.x0)/SV.step,0,SV.nx-1.001),fz=clamp((z-
  return lerp(lerp(g(i,j),g(i+1,j),u),lerp(g(i,j+1),g(i+1,j+1),u),v)}
 const W=J.hero.rig;let sunV=1;
 function pose(st){HF.position.set(st.x,0,st.z);HF.rotation.y=st.th;NODE.car.a.position.y=st.h;NODE.inner.a.position.y=Math.max(0,st.h-.95);
+ /* three-stage mast: the middle stage travels half as far as the inner one; the chains run from the carriage over the inner pulleys */
+ if(NODE.mid)NODE.mid.a.position.y=Math.max(0,st.h-.95)/2;if(NODE.chn){NODE.chn.a.position.y=st.h+.55;NODE.chn.a.scale.y=1.75-Math.min(st.h,.95)}
  for(const k in NODE){const n=NODE[k];if(!k.startsWith('tire'))continue;const r=n.r,pv=NODE['piv'+k.slice(4)];if(r.steer)pv.a.rotation.y=st.steer;n.a.rotation.set(0,r.side<0?PI:0,-(st.d/r.r*r.side),'YZX')}}
 await step(.78,'Preparazione della scena');
 

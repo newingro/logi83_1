@@ -215,31 +215,36 @@ def forklift(name, coll=None):
     for k in range(5): B('slat%d' % k, (.04, .95, .025), (-.82 + k * .19, 0, 2.165), m['dark'], .005)
     cyl(name + '_beaconbase', .05, .03, (-.95, .32, 2.2), m['dark'], root, axis='Z', coll=coll)
     cyl(name + '_beacon', .04, .07, (-.95, .32, 2.25), m['beacon'], root, axis='Z', coll=coll)
-    # ---- mast (outer, fixed) ----
+    # ---- mast: three telescopic stages (outer fixed, middle and inner slide) so it stays in one piece up to 3.5 m ----
+    def stage(nm, par, x0, x1, y0, y1, z0, z1, bars):
+        for s in (1, -1):
+            prism(name + '_%s%d' % (nm, s), [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], s * y0, s * y1, m['dark'], par, .006, coll)
+        for z in bars: B('%sx%.2f' % (nm, z), (x1 - x0 + .012, 2 * y1, .075 if z > 1 else .045), ((x0 + x1) / 2, 0, z), m['dark'], .008, par=par)
+    stage('mo', root, .55, .65, .33, .41, .10, 2.28, (.18, 2.24))
     for s in (1, -1):
-        prism(name + '_mo%d' % s, [(.57, .1), (.67, .1), (.67, 2.28), (.57, 2.28)], s * .3, s * .38, m['dark'], root, .008, coll)
-        tube(name + '_tilt%d' % s, (.3, s * .43, .55), (.6, s * .4, .92), .035, m['dark'], root, coll=coll)
-        tube(name + '_tiltrod%d' % s, (.45, s * .415, .74), (.6, s * .4, .92), .02, m['chrome'], root, coll=coll)
-    for z in (.18, 1.2, 2.24): B('mox%.1f' % z, (.08, .76, .08), (.62, 0, z), m['dark'], .01)
-    cyl(name + '_liftcyl', .045, 1.9, (.56, 0, 1.12), m['dark'], root, axis='Z', coll=coll)
-    # ---- inner mast (moves) ----
+        tube(name + '_tilt%d' % s, (.3, s * .45, .55), (.56, s * .42, .92), .035, m['dark'], root, coll=coll)
+        tube(name + '_tiltrod%d' % s, (.45, s * .435, .74), (.56, s * .42, .92), .02, m['chrome'], root, coll=coll)
+    cyl(name + '_liftcyl', .05, 1.9, (.5, 0, 1.12), m['dark'], root, axis='Z', coll=coll)
+    mid = bpy.data.objects.new(name + '_mid', None); (coll or bpy.context.scene.collection).objects.link(mid); mid.parent = root
+    stage('mm', mid, .59, .69, .27, .33, .12, 2.30, (.20, 2.26))
+    cyl(name + '_rod', .03, 1.98, (.5, 0, 1.29), m['chrome'], mid, axis='Z', coll=coll)
+    B('rodcap', (.1, .14, .05), (.52, 0, 2.3), m['dark'], .01, par=mid)
     inner = bpy.data.objects.new(name + '_inner', None); (coll or bpy.context.scene.collection).objects.link(inner); inner.parent = root
+    stage('mi', inner, .63, .73, .21, .27, .14, 2.32, (.22, 2.28))
     for s in (1, -1):
-        prism(name + '_mi%d' % s, [(.66, .14), (.74, .14), (.74, 2.32), (.66, 2.32)], s * .23, s * .29, m['dark'], inner, .006, coll)
-    B('mix', (.07, .6, .08), (.7, 0, 2.3), m['dark'], .01, par=inner)
-    cyl(name + '_rod', .028, 1.1, (.56, 0, 2.05), m['chrome'], inner, axis='Z', coll=coll)
-    for s in (1, -1):
-        cyl(name + '_pul%d' % s, .06, .04, (.72, s * .13, 2.3), m['grey'], inner, axis='Y', coll=coll)
+        cyl(name + '_pul%d' % s, .06, .045, (.725, s * .13, 2.3), m['grey'], inner, axis='Y', coll=coll)
     # ---- carriage (moves) ----
     car = bpy.data.objects.new(name + '_car', None); (coll or bpy.context.scene.collection).objects.link(car); car.parent = root
     B('plate', (.06, .9, .42), (.79, 0, .3), m['dark'], .01, par=car)
     for k in range(6): B('lbr%d' % k, (.035, .035, .78), (.79, -.4 + k * .16, .9), m['dark'], .005, par=car)
     B('lbrt', (.04, .9, .04), (.79, 0, 1.3), m['dark'], .008, par=car)
+    B('chanc', (.05, .22, .5), (.75, 0, .5), m['dark'], .006, par=car)   # rollers into the inner stage
     for s in (1, -1):
         B('shank%d' % s, (.045, .11, .52), (.845, s * .26, .27), m['steel'], .006, par=car)
         prism(name + '_blade%d' % s, [(.82, .005), (1.98, .005), (2.0, .028), (1.9, .05), (.82, .05)], s * .26 - .05, s * .26 + .05, m['steel'], car, .006, coll)
-        # chains from carriage up over the pulleys (static length; looks right for low/mid lifts)
-        B('chain%d' % s, (.02, .03, 1.6), (.74, s * .13, 1.25), m['black'], 0, par=car)
+    # ---- lift chains: from the carriage over the inner-stage pulleys; their visible length follows the lift ----
+    chn = bpy.data.objects.new(name + '_chn', None); (coll or bpy.context.scene.collection).objects.link(chn); chn.parent = root
+    for s in (1, -1): B('chain%d' % s, (.02, .035, 1.0), (.75, s * .13, .5), m['black'], 0, par=chn)
     # ---- wheels ----
     wheels = []
     for (x, y, r, w, steer, side) in ((.2, .47, .31, .24, False, 1), (.2, -.47, .31, .24, False, -1), (-1.12, .4, .25, .2, True, 1), (-1.12, -.4, .25, .2, True, -1)):
@@ -253,11 +258,14 @@ def forklift(name, coll=None):
     lo.location = (.12, 0, 2.08); lo.rotation_euler = (0, math.atan2(4.0, 2.08) + math.pi / 2 - math.pi / 2, 0)
     lo.rotation_mode = 'QUATERNION'; lo.rotation_quaternion = Vector((0, 0, -1)).rotation_difference(Vector((4.1, 0, -2.08)))
     root['wheels'] = [w[0].name for w in wheels]
-    return dict(root=root, inner=inner, car=car, wheels=wheels)
+    return dict(root=root, inner=inner, mid=mid, car=car, chn=chn, wheels=wheels)
 
 def pose_fork(F, x, y, th, d, steer, h):
     F['root'].location = (x, y, 0); F['root'].rotation_euler = (0, 0, th)
-    F['car'].location = (0, 0, h); F['inner'].location = (0, 0, max(0.0, h - .95))
+    lift = max(0.0, h - .95)
+    F['car'].location = (0, 0, h); F['inner'].location = (0, 0, lift)
+    if F.get('mid'): F['mid'].location = (0, 0, lift / 2)
+    if F.get('chn'): F['chn'].location = (0, 0, h + .55); F['chn'].scale = (1, 1, 1.75 - min(h, .95))
     for piv, t, r, st, side in F['wheels']:
         piv.rotation_euler = (0, 0, steer if st else 0)
         t.rotation_euler = (0, d / r * side, 0 if side > 0 else math.pi)

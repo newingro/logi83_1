@@ -84,7 +84,7 @@ I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-foo
 | `img/loghi/` | Loghi delle certificazioni e dei partner |
 | `questionario/` | Questionario per il nuovo sito (le risposte si salvano solo nella versione su Claude) |
 | `sorgenti/sito/` | Template e script che generano il sito (`baked_scene.js` è la scena, `mk_site.py` le pagine, `site/` stile e script comuni, `test/` i controlli) |
-| `sorgenti/rendering/` | Script Blender: scena, rendering Cycles, bake delle luci (`lm_*.py`), esportazione per il web |
+| `sorgenti/rendering/` | Script Blender: scena, rendering Cycles, bake delle luci (`lm_*.py`), esportazione per il web. `fixes.py` rifà l'insegna (pannello pieno sui pilastri) e le cabine dei TIR; `props.py` ha il muletto con montante a tre sezioni; `mhuman.py` gli operatori; `run_rebuild.sh` rifà preparazione, bake ed esportazione |
 
 ## Come funziona la scena
 
