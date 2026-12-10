@@ -18,7 +18,7 @@ fornire, pagina per pagina, è in [`sorgenti/sito/note-da-validare.md`](sorgenti
 | Servizi | `/servizi`, `/servizi/logistica-e-deposito-merci`, `/servizi/consulenza-logistica`, `/servizi/logistica-in-outsourcing`, `/servizi/software-ai-per-la-logistica`, `/servizi/logistica-per-ecommerce` |
 | LogisticLab | `/logistic-lab`, `/logistic-lab/corsi` (corsi per magazzinieri e addetti alla logistica di magazzino) |
 | Contatti | `/contatti`, `/contatti/dove-siamo`, `/contatti/lavora-con-noi` |
-| Campagne | Google Ads: `/campagne/outsourcing`, `/campagne/ecommerce`, `/campagne/deposito-merci`, `/campagne/consulenza-logistica`, `/campagne/software-magazzino`. LinkedIn: `/campagne/food-beverage`. Indeed e Meta: `/campagne/lavora-con-noi`. Sono landing senza menu, per gli annunci: dal sito si arriva solo a outsourcing, dal piè di pagina, e a food-beverage, dai settori in home; le altre si aprono dal loro indirizzo |
+| Campagne | Google Ads: `/campagne/outsourcing`, `/campagne/ecommerce`, `/campagne/deposito-merci`, `/campagne/consulenza-logistica`, `/campagne/software-magazzino`, `/campagne/corsi-logisticlab`. LinkedIn: `/campagne/food-beverage`. Indeed e Meta: `/campagne/lavora-con-noi`. Sono landing senza menu, per gli annunci: dal sito si arriva solo a outsourcing, dal piè di pagina, e a food-beverage, dai settori in home; le altre si aprono dal loro indirizzo |
 
 ## Landing per Google Ads
 
@@ -33,8 +33,9 @@ cosa preparare prima di accenderle (moduli collegati, banner cookie, tag Google,
 - **Provenienza del clic.** `gclid`, `gbraid`, `wbraid`, parametri UTM e `kw` si aggiungono all'evento del
   modulo in `dataLayer`. Con il consenso «Marketing» restano in memoria per la visita (sessionStorage);
   senza, valgono solo sulla pagina di arrivo.
-- **Conversioni.** Ogni richiesta commerciale completata manda `generate_lead`, ogni clic sul numero
-  `click_to_call`. Gli ID delle conversioni Google Ads vanno in `window.L83_ADS` (`assets/site.js`).
+- **Conversioni.** Ogni richiesta commerciale completata manda `generate_lead`, ogni richiesta sui corsi
+  `richiesta_corso`, ogni clic sul numero `click_to_call`. Gli ID delle conversioni Google Ads vanno in
+  `window.L83_ADS` (`assets/site.js`): `lead`, `corso` e `call`.
 - **Barra su telefono.** In basso compaiono «Chiama» e il pulsante della richiesta quando l'intestazione
   è passata e il modulo non è sullo schermo.
 

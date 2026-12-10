@@ -127,8 +127,7 @@
 "url": "/campagne/deposito-merci?kw=arezzo&gclid=TEST-arezzo&utm_campaign=c1",
 "h1": "Deposito merci ad Arezzo: spazi e servizi per la vostra merce",
 "gclid": "TEST-arezzo",
-"area": "Arezzo",
-"shot": "/tmp/claude-0/s/824075182483/scratchpad/mp/sh2/lp-bar-390.png"
+"area": "Arezzo"
 },
 {
 "url": "/campagne/deposito-merci?kw=firenze&gclid=TEST-firenze&utm_campaign=c1",
@@ -178,6 +177,53 @@
 "url": "/campagne/software-magazzino?kw=intelligenza-artificiale&gclid=TEST-intelligenza-artificiale&utm_campaign=c1",
 "h1": "Intelligenza artificiale per il magazzino: un solo piano per persone e attività",
 "gclid": "TEST-intelligenza-artificiale"
+},
+{
+"url": "/campagne/corsi-logisticlab",
+"h1": "Corsi per magazzinieri e addetti alla logistica di magazzino"
+},
+{
+"url": "/campagne/corsi-logisticlab?kw=corsi-magazzinieri&gclid=TEST-corsi-magazzinieri&utm_campaign=c1",
+"h1": "Corsi per magazzinieri: sicurezza, mezzi e procedure, in aula e in magazzino",
+"gclid": "TEST-corsi-magazzinieri"
+},
+{
+"url": "/campagne/corsi-logisticlab?kw=formazione-magazzino&gclid=TEST-formazione-magazzino&utm_campaign=c1",
+"h1": "Formazione per il personale di magazzino, con un percorso per ogni ruolo",
+"gclid": "TEST-formazione-magazzino"
+},
+{
+"url": "/campagne/corsi-logisticlab?kw=sicurezza-magazzino&gclid=TEST-sicurezza-magazzino&utm_campaign=c1",
+"h1": "Corso sicurezza in magazzino: rischi, protezioni e comportamenti corretti",
+"gclid": "TEST-sicurezza-magazzino",
+"corsi": [
+"Sicurezza in magazzino"
+]
+},
+{
+"url": "/campagne/corsi-logisticlab?kw=carrelli-elevatori&gclid=TEST-carrelli-elevatori&utm_campaign=c1",
+"h1": "Corso carrelli elevatori: teoria e pratica per condurli in sicurezza",
+"gclid": "TEST-carrelli-elevatori",
+"corsi": [
+"Carrelli elevatori"
+],
+"shot": "/tmp/claude-0/s/824075182483/scratchpad/mp/sh2/lp-corsi-390.png"
+},
+{
+"url": "/campagne/corsi-logisticlab?kw=picking&gclid=TEST-picking&utm_campaign=c1",
+"h1": "Corso picking e preparazione ordini: prelievi precisi e veloci",
+"gclid": "TEST-picking",
+"corsi": [
+"Picking e preparazione ordini"
+]
+},
+{
+"url": "/campagne/corsi-logisticlab?kw=capisquadra&gclid=TEST-capisquadra&utm_campaign=c1",
+"h1": "Corso per capisquadra di magazzino: turni, KPI e qualità",
+"gclid": "TEST-capisquadra",
+"corsi": [
+"Coordinamento e KPI"
+]
 },
 {
 "url": "/campagne/lavora-con-noi",

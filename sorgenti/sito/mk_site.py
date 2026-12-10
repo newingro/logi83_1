@@ -896,6 +896,32 @@ LP = {
             groups={'pianificazione-magazzino': ['software pianificazione magazzino', 'pianificazione attività magazzino', 'pianificazione personale magazzino'],
                     'turni-magazzino': ['software turni magazzino', 'pianificazione turni magazzino', 'turni magazzino software'],
                     'intelligenza-artificiale': ['intelligenza artificiale magazzino', 'software logistica intelligenza artificiale', 'ai per la logistica']})),
+    'corsi-logisticlab': dict(src='Traffico da Google Ads, aziende che cercano corsi per magazzinieri, carrellisti e addetti alla logistica.', img='coordinamento', form='corsi',
+        h1='Corsi per magazzinieri e addetti alla logistica di magazzino',
+        sub='Percorsi pratici, in aula e in magazzino, per formare il vostro personale: sicurezza, carrelli elevatori, picking, ricevimento e spedizione, coordinamento.',
+        ticks=['Cinque percorsi per ruolo, dalla sicurezza al coordinamento', 'Teoria in aula e pratica in magazzino, in piccoli gruppi', 'Dal gruppo che gestisce più di 50 magazzini in Italia'], cta='Richiedi informazioni',
+        side=['Verifichiamo i corsi e la sede scelti.', 'Vi inviamo calendario e dettagli.', 'Confermate le iscrizioni.'],
+        why=[('Sicurezza', 'I rischi del magazzino, i dispositivi di protezione e i comportamenti corretti, per lavorare senza incidenti.'),
+             ('Competenze', 'Mezzi, procedure e strumenti di lavoro: quello che serve per ogni ruolo e per ogni commessa.'),
+             ('Consapevolezza', 'Informazione e sensibilizzazione di tutti i lavoratori sul ruolo che ognuno svolge.')],
+        steps=[('Richiesta', 'Diteci quali corsi e per quante persone.'), ('Calendario', 'Vi proponiamo date e sede.'), ('Aula e pratica', 'Teoria con i nostri formatori ed esercitazioni in magazzino.')],
+        faq=[('A chi sono rivolti i corsi?', 'Ogni percorso è pensato per un ruolo: la sicurezza per tutti, poi carrellisti, addetti al picking, magazzinieri e capisquadra.'),
+             ('Possiamo formare un gruppo della nostra azienda?', 'Sì: indicate nel modulo quante persone volete formare e su quali temi, e vi proponiamo il percorso.'),
+             ('Quanto durano i corsi?', 'Durata e calendario dipendono dal percorso e dal numero di persone: ve li inviamo con la proposta.')],
+        note='Catalogo di esempio: titoli, contenuti, durate, attestati, sedi e calendario vanno definiti con Logi83, e va confermato a chi sono aperti i corsi.',
+        ads=dict(campaign='Corsi LogisticLab', kw={
+            'corsi-magazzinieri': ('Corsi per magazzinieri: sicurezza, mezzi e procedure, in aula e in magazzino',),
+            'formazione-magazzino': ('Formazione per il personale di magazzino, con un percorso per ogni ruolo',),
+            'sicurezza-magazzino': ('Corso sicurezza in magazzino: rischi, protezioni e comportamenti corretti', None, {'corsi': ['Sicurezza in magazzino']}),
+            'carrelli-elevatori': ('Corso carrelli elevatori: teoria e pratica per condurli in sicurezza', None, {'corsi': ['Carrelli elevatori']}),
+            'picking': ('Corso picking e preparazione ordini: prelievi precisi e veloci', None, {'corsi': ['Picking e preparazione ordini']}),
+            'capisquadra': ('Corso per capisquadra di magazzino: turni, KPI e qualità', None, {'corsi': ['Coordinamento e KPI']})},
+            groups={'corsi-magazzinieri': ['corso magazziniere', 'corsi per magazzinieri', 'corso addetto magazzino'],
+                    'formazione-magazzino': ['formazione magazzinieri', 'formazione personale magazzino', 'formazione logistica aziende'],
+                    'sicurezza-magazzino': ['corso sicurezza magazzino', 'formazione sicurezza magazzino', 'sicurezza in magazzino corso'],
+                    'carrelli-elevatori': ['corso carrelli elevatori', 'corso carrellisti', 'formazione carrellisti'],
+                    'picking': ['corso picking', 'formazione picking magazzino', 'corso preparazione ordini'],
+                    'capisquadra': ['corso capo magazzino', 'corso caposquadra magazzino', 'formazione responsabile magazzino']})),
     'lavora-con-noi': dict(src='Traffico da Indeed e Meta, candidature per il magazzino.', img='benvenuto', form='lavoro',
         h1='Lavora in magazzino con Logi83', sub='Cerchiamo magazzinieri, carrellisti e addetti al picking. Candidarsi richiede due minuti.',
         ticks=['Formazione su sicurezza e procedure', 'Sedi in Toscana, Veneto, Lombardia e non solo', 'Turni da scegliere in base alla vostra disponibilità'], cta='Candidati ora',
@@ -966,9 +992,15 @@ ADS_COPY = {
                            ['Legge i dati di ERP, WMS, gestionale HR ed e-commerce e propone il piano di lavoro.',
                             'Non sostituisce i vostri sistemi: lavora sopra di loro. Richiedete una demo.']),
 }
+ADS_COPY['corsi-logisticlab'] = (['Corsi per magazzinieri', 'Formazione per il magazzino', 'Sicurezza in magazzino', 'Corso carrelli elevatori',
+                                  'Picking e preparazione ordini', 'Aula e pratica in magazzino', 'Piccoli gruppi', 'LogisticLab di Logi83', 'Richiedi informazioni'],
+                                 ['Cinque percorsi per ruolo: sicurezza, carrelli, picking, spedizioni e coordinamento.',
+                                  'Teoria in aula e pratica in magazzino, in piccoli gruppi. Diteci quante persone formare.',
+                                  'LogisticLab è il progetto di Logi83 per la formazione e la sicurezza in magazzino.'])
 ADS_NEG = ['lavoro', 'offerte di lavoro', 'lavora con noi', 'assunzioni', 'stipendio', 'corso', 'corsi', 'tesi', 'pdf', 'significato', 'cos\'è',
            'wikipedia', 'gratis', 'self storage', 'box auto', 'usato', 'scaffalature usate', 'capannone in vendita']
-ADS_NEG_EXTRA = {'ecommerce': ['amazon lavoro', 'corriere espresso tariffe'], 'software-magazzino': ['download', 'crack', 'excel gratis', 'open source'],
+ADS_NEG_SKIP = {'corsi-logisticlab': ['corso', 'corsi']}   # the course campaign needs these words
+ADS_NEG_EXTRA = {'corsi-logisticlab': ['patentino', 'abilitazione', 'online', 'gratuito', 'regione', 'disoccupati', 'garanzia giovani'],'ecommerce': ['amazon lavoro', 'corriere espresso tariffe'], 'software-magazzino': ['download', 'crack', 'excel gratis', 'open source'],
                  'deposito-merci': ['deposito bagagli', 'deposito cauzionale', 'mobili trasloco privati']}
 
 def ads_plan():
@@ -983,6 +1015,7 @@ def ads_plan():
          '3. **Tag Google.** Installare il tag Google (gtag.js o Google Tag Manager) con l\'ID dell\'account Ads e di GA4, **dopo** lo script del consenso nel `<head>`. Scegliere tra Consent Mode di base (i tag partono solo dopo il consenso) e avanzata (senza consenso inviano solo segnali senza cookie). Il sito invia già gli eventi in `dataLayer`.',
          '4. **Conversioni.** Creare in Google Ads due azioni di conversione e incollarne gli ID in `window.L83_ADS` (in `assets/site.js`):',
          '   - `lead`: «Richiesta dal modulo», scatta con l\'evento `generate_lead`, a ogni richiesta commerciale completata (commessa, e-commerce, spazi, consulenza, demo);',
+         '   - `corso`: «Richiesta informazioni corsi», scatta con l\'evento `richiesta_corso` (landing dei corsi; il parametro `chi` dice se è un\'azienda, un lavoratore o chi cerca lavoro);',
          '   - `call`: «Clic sul numero di telefono», scatta con l\'evento `click_to_call`.',
          '   In alternativa, importare in Google Ads gli eventi chiave `generate_lead` e `click_to_call` da GA4.',
          '5. **Tracciamento.** Lasciare attivo il tagging automatico (gclid) e impostare a livello di account il suffisso dell\'URL finale:',
@@ -1005,6 +1038,10 @@ def ads_plan():
         assert set(ads['groups']) == set(ads['kw']), k
         for slug, v in ads['kw'].items():
             o.append('| %s | `/campagne/%s?kw=%s` | %s | %s |' % (slug, k, slug, v[0], ', '.join(ads['groups'][slug])))
+        if k == 'corsi-logisticlab':
+            o += ['', '**Attenzione:** catalogo, durate, attestati e sedi dei corsi non sono ancora confermati. Parole come «patentino» o «abilitazione» restano escluse finché Logi83 non conferma che i corsi carrellisti rilasciano l\'attestato di abilitazione previsto dall\'Accordo Stato-Regioni.']
+        if k in ADS_NEG_SKIP:
+            o += ['', '**Esclusioni comuni da non usare in questa campagna:** ' + ', '.join(ADS_NEG_SKIP[k])]
         o += ['', '**Esclusioni in più:** ' + (', '.join(ADS_NEG_EXTRA.get(k, [])) or 'nessuna'), '',
               '### Annuncio adattabile della rete di ricerca', '', '**Titoli** (max 30 caratteri):', '']
         o += ['%d. %s (%d)' % (i + 1, h, len(h)) for i, h in enumerate(H)]

@@ -84,9 +84,9 @@ class Flow{
    if(f.req)ok=Array.isArray(v)?v.length>0:!!v;if(ok&&f.t==='email'&&v)ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);el.classList.toggle('bad',!ok);if(!ok&&!first)first=el});
   if(first){const i=first.querySelector('input,select,textarea');if(i)i.focus();return false}return true}
  result(){const A=this.A,k=this.D.route(A),r=RES[k],b=this.box;
-  const params={pagina:this.src,esito:r[5]};['settore','valore','durata','ordini','mansione','sede','area','motivo','posti','persone'].forEach(x=>{if(A[x])params[x]=A[x]});
+  const params={pagina:this.src,esito:r[5]};['settore','valore','durata','ordini','mansione','sede','area','motivo','posti','persone','chi'].forEach(x=>{if(A[x])params[x]=A[x]});
   if(window.dataLayer)dataLayer.push(Object.assign({event:r[4]},params,window.L83_AT||{}));   // GA4 event with the ad click it came from; recipient and CRM stay in RES for the real backend
-  const cv=(window.L83_ADS||{}).lead;if(r[4]==='generate_lead'&&cv&&window.gtag)gtag('event','conversion',{send_to:cv});
+  const cv=(window.L83_ADS||{})[{generate_lead:'lead',richiesta_corso:'corso'}[r[4]]];if(cv&&window.gtag)gtag('event','conversion',{send_to:cv});
   const extra=k==='C'?'<a class="btn ghost" href="/servizi/consulenza-logistica">Scoprite la consulenza logistica</a>':k==='G'&&A.motivo==='Candidatura'?'<a class="btn ghost" href="/contatti/lavora-con-noi">Candidatevi dal modulo dedicato</a>':'';
   b.innerHTML=`<div class="res" aria-live="polite"><span class="badge ${r[0]}">${r[1]}</span><h2>${esc(r[2])}</h2><p>${A.nome?esc(A.nome.split(' ')[0])+', '+esc(r[3].charAt(0).toLowerCase()+r[3].slice(1)):esc(r[3])}</p>${k==='A'?`<div class="slots">${slots().map(s=>`<button type="button" data-slot="${esc(s)}">${esc(s)}</button>`).join('')}</div><p class="fnote slotok" aria-live="polite"></p>`:''}${extra}
   ${this.D.steps.length>1?'<p class="fnote"><button type="button" class="btn ghost" data-again style="min-height:40px">Rivedi le risposte</button></p>':''}</div>`;

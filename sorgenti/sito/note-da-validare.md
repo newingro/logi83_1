@@ -43,6 +43,8 @@ qui restano le cose da confermare o fornire prima della pubblicazione.
   Pagine: `/contatti/lavora-con-noi`
 - Contenuti di esempio per il settore: vanno validati con Logi83 (lotti, scadenze, eventuali requisiti igienico-sanitari).  
   Pagine: `/campagne/food-beverage`
+- Catalogo di esempio: titoli, contenuti, durate, attestati, sedi e calendario vanno definiti con Logi83, e va confermato a chi sono aperti i corsi.  
+  Pagine: `/campagne/corsi-logisticlab`
 - Mansioni, sedi e turni aperti vanno confermati con l'ufficio del personale.  
   Pagine: `/campagne/lavora-con-noi`
 - Banner cookie: indicare l'indirizzo della cookie policy (oggi il banner porta alla privacy policy iubenda) e verificare che le categorie (misurazione: Google Analytics 4; marketing: Google Ads) corrispondano ai servizi installati. Con la Cookie Solution di iubenda il banner si sostituisce con il codice del pannello iubenda.  
@@ -59,5 +61,7 @@ qui restano le cose da confermare o fornire prima della pubblicazione.
   Pagine: `/campagne/consulenza-logistica`
 - Pagina di atterraggio. Traffico da Google Ads, ricerche «software pianificazione magazzino» e «pianificazione turni magazzino».  
   Pagine: `/campagne/software-magazzino`
+- Pagina di atterraggio. Traffico da Google Ads, aziende che cercano corsi per magazzinieri, carrellisti e addetti alla logistica.  
+  Pagine: `/campagne/corsi-logisticlab`
 - Pagina di atterraggio. Traffico da Indeed e Meta, candidature per il magazzino.  
   Pagine: `/campagne/lavora-con-noi`

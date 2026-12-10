@@ -11,6 +11,7 @@ Il dominio qui sotto è quello del prototipo: sostituitelo con quello definitivo
 3. **Tag Google.** Installare il tag Google (gtag.js o Google Tag Manager) con l'ID dell'account Ads e di GA4, **dopo** lo script del consenso nel `<head>`. Scegliere tra Consent Mode di base (i tag partono solo dopo il consenso) e avanzata (senza consenso inviano solo segnali senza cookie). Il sito invia già gli eventi in `dataLayer`.
 4. **Conversioni.** Creare in Google Ads due azioni di conversione e incollarne gli ID in `window.L83_ADS` (in `assets/site.js`):
    - `lead`: «Richiesta dal modulo», scatta con l'evento `generate_lead`, a ogni richiesta commerciale completata (commessa, e-commerce, spazi, consulenza, demo);
+   - `corso`: «Richiesta informazioni corsi», scatta con l'evento `richiesta_corso` (landing dei corsi; il parametro `chi` dice se è un'azienda, un lavoratore o chi cerca lavoro);
    - `call`: «Clic sul numero di telefono», scatta con l'evento `click_to_call`.
    In alternativa, importare in Google Ads gli eventi chiave `generate_lead` e `click_to_call` da GA4.
 5. **Tracciamento.** Lasciare attivo il tagging automatico (gclid) e impostare a livello di account il suffisso dell'URL finale:
@@ -231,6 +232,53 @@ Parole chiave a corrispondenza a frase e esatta; la corrispondenza generica solo
 
 1. Legge i dati di ERP, WMS, gestionale HR ed e-commerce e propone il piano di lavoro. (83)
 2. Non sostituisce i vostri sistemi: lavora sopra di loro. Richiedete una demo. (76)
+
+**Estensioni:** chiamata +39 0574 19 40340; sitelink «Servizi» (/servizi), «Dove siamo» (/contatti/dove-siamo), «Chi siamo» (/azienda).
+
+## Campagna «Corsi LogisticLab»
+
+- **Landing:** [/campagne/corsi-logisticlab](https://logi83-prototipo.vercel.app/campagne/corsi-logisticlab)
+- **Titolo della pagina:** Corsi per magazzinieri e addetti alla logistica di magazzino
+- **Pulsante:** Richiedi informazioni
+
+### Gruppi di annunci
+
+Parole chiave a corrispondenza a frase e esatta; la corrispondenza generica solo dopo qualche settimana di dati.
+
+| Gruppo | URL finale | Titolo mostrato sulla pagina | Parole chiave |
+|---|---|---|---|
+| corsi-magazzinieri | `/campagne/corsi-logisticlab?kw=corsi-magazzinieri` | Corsi per magazzinieri: sicurezza, mezzi e procedure, in aula e in magazzino | corso magazziniere, corsi per magazzinieri, corso addetto magazzino |
+| formazione-magazzino | `/campagne/corsi-logisticlab?kw=formazione-magazzino` | Formazione per il personale di magazzino, con un percorso per ogni ruolo | formazione magazzinieri, formazione personale magazzino, formazione logistica aziende |
+| sicurezza-magazzino | `/campagne/corsi-logisticlab?kw=sicurezza-magazzino` | Corso sicurezza in magazzino: rischi, protezioni e comportamenti corretti | corso sicurezza magazzino, formazione sicurezza magazzino, sicurezza in magazzino corso |
+| carrelli-elevatori | `/campagne/corsi-logisticlab?kw=carrelli-elevatori` | Corso carrelli elevatori: teoria e pratica per condurli in sicurezza | corso carrelli elevatori, corso carrellisti, formazione carrellisti |
+| picking | `/campagne/corsi-logisticlab?kw=picking` | Corso picking e preparazione ordini: prelievi precisi e veloci | corso picking, formazione picking magazzino, corso preparazione ordini |
+| capisquadra | `/campagne/corsi-logisticlab?kw=capisquadra` | Corso per capisquadra di magazzino: turni, KPI e qualità | corso capo magazzino, corso caposquadra magazzino, formazione responsabile magazzino |
+
+**Attenzione:** catalogo, durate, attestati e sedi dei corsi non sono ancora confermati. Parole come «patentino» o «abilitazione» restano escluse finché Logi83 non conferma che i corsi carrellisti rilasciano l'attestato di abilitazione previsto dall'Accordo Stato-Regioni.
+
+**Esclusioni comuni da non usare in questa campagna:** corso, corsi
+
+**Esclusioni in più:** patentino, abilitazione, online, gratuito, regione, disoccupati, garanzia giovani
+
+### Annuncio adattabile della rete di ricerca
+
+**Titoli** (max 30 caratteri):
+
+1. Corsi per magazzinieri (22)
+2. Formazione per il magazzino (27)
+3. Sicurezza in magazzino (22)
+4. Corso carrelli elevatori (24)
+5. Picking e preparazione ordini (29)
+6. Aula e pratica in magazzino (27)
+7. Piccoli gruppi (14)
+8. LogisticLab di Logi83 (21)
+9. Richiedi informazioni (21)
+
+**Descrizioni** (max 90 caratteri):
+
+1. Cinque percorsi per ruolo: sicurezza, carrelli, picking, spedizioni e coordinamento. (84)
+2. Teoria in aula e pratica in magazzino, in piccoli gruppi. Diteci quante persone formare. (88)
+3. LogisticLab è il progetto di Logi83 per la formazione e la sicurezza in magazzino. (82)
 
 **Estensioni:** chiamata +39 0574 19 40340; sitelink «Servizi» (/servizi), «Dove siamo» (/contatti/dove-siamo), «Chi siamo» (/azienda).
 

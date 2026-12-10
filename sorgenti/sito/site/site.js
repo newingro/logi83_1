@@ -75,7 +75,7 @@ const keepAT=()=>{try{if(mkt()&&Object.keys(AT).length)sessionStorage.setItem('l
 keepAT();document.addEventListener('l83:consent',keepAT);
 window.L83_AT=AT;
 /* Google Ads conversions: fill in 'AW-XXXXXXXXX/label' once the account has them; empty means dataLayer events only */
-window.L83_ADS=window.L83_ADS||{lead:'',call:''};
+window.L83_ADS=window.L83_ADS||{lead:'',corso:'',call:''};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="tel:"]');if(!a)return;
  if(window.dataLayer)dataLayer.push(Object.assign({event:'click_to_call',pagina:location.pathname},AT));
  if(L83_ADS.call&&window.gtag)gtag('event','conversion',{send_to:L83_ADS.call})});

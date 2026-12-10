@@ -5,7 +5,7 @@ for(const c of C){const ctx=await b.newContext({viewport:{width:390,height:844},
  await p.addInitScript(()=>{window.dataLayer=[]});
  await p.goto(base+c.url,{waitUntil:'load'});await p.waitForTimeout(300);
  const r=await p.evaluate(()=>({h1:document.querySelector('.lph h1').textContent,title:document.title,sub:document.querySelector('.lph .sub').textContent,
-   at:sessionStorage.getItem('l83-at'),area:(document.querySelector('form [data-k="area"]')||{}).value||null}));
+   at:sessionStorage.getItem('l83-at'),area:(document.querySelector('form [data-k="area"]')||{}).value||null,corsi:[...document.querySelectorAll('form input[name="corsi"]:checked')].map(x=>x.value)}));
  const bar=async()=>p.evaluate(()=>{const e=document.getElementById('lpbar');return e?e.classList.contains('on'):null});
  const top=await bar();
  await p.evaluate(()=>document.getElementById('lpform').scrollIntoView());await p.waitForTimeout(400);const atForm=await bar();
@@ -25,7 +25,7 @@ for(const c of C){const ctx=await b.newContext({viewport:{width:390,height:844},
    el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))})});
   await f.$eval('button[type=submit]',x=>x.click());await p.waitForTimeout(250)}
  const lead=await p.evaluate(()=>dataLayer.filter(x=>x.event&&x.event!=='click_to_call').pop()||null);
- out.push({url:c.url,ok:r.h1===c.h1&&(!c.area||r.area===c.area||(lead&&lead.area===c.area))&&top===false&&atForm===false&&bottom===true&&!!call&&!!lead&&(!c.gclid||(lead.gclid===c.gclid&&call.gclid===c.gclid))&&!errs.length,
-  h1:r.h1,title:r.title,area:r.area,leadArea:lead&&lead.area,bar:[top,atForm,bottom],call:!!call,lead:lead&&{event:lead.event,esito:lead.esito,gclid:lead.gclid,kw:lead.kw,utm_campaign:lead.utm_campaign,landing:lead.landing},errs});
+ out.push({url:c.url,ok:r.h1===c.h1&&(!c.area||r.area===c.area||(lead&&lead.area===c.area))&&(!c.corsi||JSON.stringify(r.corsi)===JSON.stringify(c.corsi))&&top===false&&atForm===false&&bottom===true&&!!call&&!!lead&&(!c.gclid||(lead.gclid===c.gclid&&call.gclid===c.gclid))&&!errs.length,
+  h1:r.h1,title:r.title,area:r.area,corsi:r.corsi,leadArea:lead&&lead.area,bar:[top,atForm,bottom],call:!!call,lead:lead&&{event:lead.event,esito:lead.esito,chi:lead.chi,gclid:lead.gclid,kw:lead.kw,utm_campaign:lead.utm_campaign,landing:lead.landing},errs});
  await ctx.close()}
 console.log(JSON.stringify(out,null,1));await b.close()})();
