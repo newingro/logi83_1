@@ -186,7 +186,7 @@ def footer():
             '<div class="ctl"><a href="%s">%s</a><a href="mailto:%s">%s</a><span>%s</span></div>'
             '<div class="ftlg">%s%s%s</div></div>%s</div>'
             '<div class="ftb"><span>LOGI 83 – Servizi Outsourcing S.r.l. · C.F. e P.IVA 05800990482 · PEC %s · REA PO-532866 · Cap. Soc. € 94.000 i.v.</span>'
-            '<span><a href="%s">Privacy Policy</a> · <a href="/campagne/outsourcing">Landing campagne</a></span></div></div></footer>') % (
+            '<span><a href="%s">Privacy Policy</a> · <button type="button" class="ckl" data-cookie-prefs>Preferenze cookie</button> · <a href="/campagne/outsourcing">Landing campagne</a></span></div></div></footer>') % (
         MARK, TELH, TEL, MAIL, MAIL, ADDR, logo('bv'), logo('accredia'), logo('confindustria'), cols, PEC, PRIV)
 
 def proto(src=''):
@@ -197,9 +197,17 @@ def proto(src=''):
 
 SPEC = ('<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/"}},'
         '{"not":{"href_matches":"/?*"}},{"not":{"href_matches":"/questionario*"}}]},"eagerness":"moderate"}]}</script>')
+# Google Consent Mode v2: everything denied until the visitor chooses; a saved choice (l83_consent, 6 months) applies at once.
+# It must stay before any Google tag. The banner itself is assets/consent.js.
+CONSENT_HEAD = ("<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}"
+    "(function(){var c=null;try{c=JSON.parse(decodeURIComponent((document.cookie.match(/(?:^|; )l83_consent=([^;]*)/)||[])[1]||'null'))}catch(e){}"
+    "if(!c||c.v!==1||Date.now()-c.t>180*864e5)c=null;window.L83_C=c;var g=function(v){return v?'granted':'denied'};"
+    "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});"
+    "if(c)gtag('consent','update',{ad_storage:g(c.m),ad_user_data:g(c.m),ad_personalization:g(c.m),analytics_storage:g(c.s)})})()</script>")
+
 def head(title, desc):
     return ('<!DOCTYPE html>\n<html lang="it">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            '<title>%s</title>\n<meta name="description" content="%s">\n<meta name="robots" content="noindex, nofollow">\n'
+            '<title>%s</title>\n<meta name="description" content="%s">\n<meta name="robots" content="noindex, nofollow">\n' + CONSENT_HEAD + '\n'
             '<meta name="theme-color" content="#ffffff">\n<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
             '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">\n'
@@ -207,7 +215,7 @@ def head(title, desc):
         E(title), E(desc), VER['css'], SPEC)
 
 def scripts(forms=False):
-    s = '<script src="/assets/site.js?v=%s" defer></script>' % VER['js']
+    s = '<script src="/assets/consent.js?v=%s" defer></script><script src="/assets/site.js?v=%s" defer></script>' % (VER['consent'], VER['js'])
     if forms: s += '<script src="/assets/forms.js?v=%s" defer></script>' % VER['forms']
     return s
 
@@ -923,7 +931,7 @@ def p_landing(k):
         'Perché lavorare con noi' if job else 'Perché Logi83', ''.join('<div><h3>%s</h3><p>%s</p></div>' % (E(a), E(b)) for a, b in L['why']),
         ''.join('<div><b>%s</b><p>%s</p></div>' % (E(a), E(b)) for a, b in L['steps']), ''.join('<details><summary>%s</summary><p>%s</p></details>' % (E(q), a) for q, a in L['faq']), E(L['cta']))
     hd = '<header class="hd min"><div class="wrap hdw"><a class="logo" href="/" aria-label="Logi83">%s<b>LOGI83</b></a><a class="htel" style="display:inline-flex" href="%s">%s%s</a></div></header>' % (MARK, TELH, ico('phone'), TEL)
-    ft = '<footer class="lfoot"><div class="wrap">LOGI 83 – Servizi Outsourcing S.r.l. · P.IVA 05800990482 · %s · <a href="%s">Privacy Policy</a> · <a href="/">Sito</a></div></footer>' % (ADDR, PRIV)
+    ft = '<footer class="lfoot"><div class="wrap">LOGI 83 – Servizi Outsourcing S.r.l. · P.IVA 05800990482 · %s · <a href="%s">Privacy Policy</a> · <button type="button" class="ckl" data-cookie-prefs>Preferenze cookie</button> · <a href="/">Sito</a></div></footer>' % (ADDR, PRIV)
     LANDNOTE.append(('/campagne/' + k, 'Pagina di atterraggio. ' + L['src']))
     bar = ('<div class="lpbar" id="lpbar" aria-hidden="true"><a class="btn ghost" href="%s" tabindex="-1">%sChiama</a><a class="btn" href="#lpform" tabindex="-1">%s</a></div>') % (TELH, ico('phone'), E(L['cta']))
     html = head(L['h1'] + ' · Logi83', L['sub']) + '<body>\n' + hd + '\n<main id="main">\n' + m + '\n</main>\n' + bar + '\n' + ft + '\n' + scripts(True) + '\n</body>\n</html>\n'
@@ -971,15 +979,15 @@ def ads_plan():
          '', 'Il dominio qui sotto è quello del prototipo: sostituitelo con quello definitivo prima di pubblicare gli annunci.', '',
          '## Prima di accendere le campagne', '',
          '1. **Collegare i moduli.** Oggi i moduli mostrano tutto il percorso ma non inviano nulla: destinatari e CRM sono in `RES` dentro `assets/forms.js`.',
-         '2. **Banner cookie con Consent Mode v2.** Per misurare le conversioni Google Ads in Italia serve il consenso dell\'utente: il sito non ha ancora un banner.',
-         '3. **Tag Google.** Installare il tag Google (gtag.js o Google Tag Manager) con l\'ID dell\'account Ads e di GA4. Il sito invia già gli eventi in `dataLayer`.',
+         '2. **Consenso ai cookie.** Il banner c\'è già (`assets/consent.js`) e imposta Google Consent Mode v2: tutto negato finché l\'utente non sceglie, poi `analytics_storage` segue «Misurazione» e `ad_storage`, `ad_user_data`, `ad_personalization` seguono «Marketing». Ogni scelta manda anche l\'evento `consent_update` in `dataLayer`.',
+         '3. **Tag Google.** Installare il tag Google (gtag.js o Google Tag Manager) con l\'ID dell\'account Ads e di GA4, **dopo** lo script del consenso nel `<head>`. Scegliere tra Consent Mode di base (i tag partono solo dopo il consenso) e avanzata (senza consenso inviano solo segnali senza cookie). Il sito invia già gli eventi in `dataLayer`.',
          '4. **Conversioni.** Creare in Google Ads due azioni di conversione e incollarne gli ID in `window.L83_ADS` (in `assets/site.js`):',
          '   - `lead`: «Richiesta dal modulo», scatta con l\'evento `generate_lead`, a ogni richiesta commerciale completata (commessa, e-commerce, spazi, consulenza, demo);',
          '   - `call`: «Clic sul numero di telefono», scatta con l\'evento `click_to_call`.',
          '   In alternativa, importare in Google Ads gli eventi chiave `generate_lead` e `click_to_call` da GA4.',
          '5. **Tracciamento.** Lasciare attivo il tagging automatico (gclid) e impostare a livello di account il suffisso dell\'URL finale:',
          '', '   ```', '   utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={adgroupid}&utm_term={keyword}', '   ```', '',
-         '   Il sito conserva gclid, parametri UTM e `kw` per tutta la visita e li aggiunge all\'evento del modulo.',
+         '   Il sito aggiunge gclid, parametri UTM e `kw` all\'evento del modulo. Con il consenso «Marketing» li conserva per tutta la visita; senza, solo sulla pagina di arrivo.',
          '6. **Indicizzazione.** Le landing restano `noindex`: vanno bene per gli annunci, non compaiono nei risultati organici.', '',
          '## Parole chiave escluse per tutte le campagne', '', ', '.join(ADS_NEG), '']
     for k, L in LP.items():
@@ -1027,6 +1035,7 @@ def home(single, base_css):
     s = rep(s, 'con home e quattro landing page per le campagne.', 'multipagina (azienda, servizi, LogisticLab, contatti) con landing page per le campagne.')
     redirect = ("<script>(function(){var m={'lp-outsourcing':'/campagne/outsourcing','lp-food':'/campagne/food-beverage','lp-ecommerce':'/campagne/ecommerce','lp-lavora':'/campagne/lavora-con-noi'},"
                 "h=location.hash.slice(1);if(m[h])location.replace(m[h]);document.documentElement.classList.add('js')})()</script>\n")
+    s = rep(s, '<meta name="robots" content="noindex, nofollow">', '<meta name="robots" content="noindex, nofollow">\n' + CONSENT_HEAD)
     s = rep(s, '</head>', redirect + SPEC + '\n</head>')
     s = re.sub(r'<div class="proto">.*?</div>\n</div>\n\n<div id="r-home">', lambda m: '<a class="skip" href="#main">Vai al contenuto</a>\n<div id="r-home">', s, count=1, flags=re.S)
     assert 'class="proto"' not in s
@@ -1109,6 +1118,7 @@ def strip_notes():
         for t in notes:
             t = unescape(t).strip()
             seen.setdefault(t, []).append(u)
+    seen.setdefault('Banner cookie: indicare l\'indirizzo della cookie policy (oggi il banner porta alla privacy policy iubenda) e verificare che le categorie (misurazione: Google Analytics 4; marketing: Google Ads) corrispondano ai servizi installati. Con la Cookie Solution di iubenda il banner si sostituisce con il codice del pannello iubenda.', []).append('tutte le pagine')
     for u, t in LANDNOTE:
         seen.setdefault(unescape(re.sub(r'<[^>]+>', '', t)).strip(), []).append(u)
     for t in ('Prototipo: scorrete, la scena 3D segue un pallet dal ricevimento alla spedizione.', 'Foto da validare con Logi83 prima della pubblicazione.'):
@@ -1128,14 +1138,16 @@ def main():
     assert '.proto' not in base_css and '.pn{' not in base_css
     css = base_css + open(SITE + 'pages.css', encoding='utf-8').read()
     js, fjs = open(SITE + 'site.js', encoding='utf-8').read(), open(SITE + 'forms.js', encoding='utf-8').read()
+    cjs = open(SITE + 'consent.js', encoding='utf-8').read()
     for d in ('azienda', 'servizi', 'logistic-lab', 'contatti', 'campagne', 'assets'):
         shutil.rmtree(OUT + d, ignore_errors=True)
     os.makedirs(OUT + 'assets'); os.makedirs(OUT + 'img/loghi', exist_ok=True)
-    for name, txt in (('css', css), ('js', js), ('forms', fjs)):
+    for name, txt in (('css', css), ('js', js), ('forms', fjs), ('consent', cjs)):
         VER[name] = hashlib.sha1(txt.encode()).hexdigest()[:8]
     open(OUT + 'assets/site.css', 'w', encoding='utf-8').write(css)
     open(OUT + 'assets/site.js', 'w', encoding='utf-8').write(js)
     open(OUT + 'assets/forms.js', 'w', encoding='utf-8').write(fjs)
+    open(OUT + 'assets/consent.js', 'w', encoding='utf-8').write(cjs)
     L = json.load(open(SP + 'logos.json'))
     for k in LOGOS:
         open(OUT + 'img/loghi/%s.webp' % k, 'wb').write(base64.b64decode(L[k].split(',', 1)[1]))

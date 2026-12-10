@@ -670,3 +670,51 @@ a.cc:hover{border-color:#b9cddc;box-shadow:0 18px 40px rgba(10,58,92,.08)}
  .lfoot{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.lpbar,.lpbar.on{transition:none}}
+/* cookie banner and preferences (assets/consent.js) */
+.ckb{position:fixed;z-index:1000;left:50%;bottom:16px;width:min(1120px,calc(100% - 32px));transform:translate(-50%,calc(100% + 24px));opacity:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px 32px;padding:24px 60px 24px 28px;background:#fff;color:var(--ink);border:1px solid #dbe3e9;border-radius:18px;box-shadow:0 18px 60px rgba(15,28,39,.22);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.ckb.on{transform:translate(-50%,0);opacity:1}
+.ckb h2{font:600 19px/1.2 Outfit,Inter,sans-serif;margin:0 0 8px;color:var(--ink)}
+.ckb p{margin:0;font-size:14.5px;line-height:1.55;color:#3d4d59;max-width:80ch}
+.ckb a,.ckd a{color:var(--blue2);text-decoration:underline;text-underline-offset:2px}
+.ckbt{display:flex;gap:10px;align-items:center}
+.ckbt .btn{min-width:120px;min-height:46px}
+.ckp{background:none;border:0;color:var(--blue2);font:600 15px Inter,sans-serif;padding:0 10px;min-height:46px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ckx{position:absolute;top:12px;right:12px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:#5b6b77;cursor:pointer}
+.ckx:hover{background:#eef3f6;color:var(--ink)}
+.ckx svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+.ckd{width:min(640px,calc(100% - 24px));max-height:min(90vh,780px);padding:0;border:0;border-radius:20px;box-shadow:0 24px 80px rgba(15,28,39,.3);color:var(--ink);background:#fff}
+.ckd::backdrop{background:rgba(11,22,32,.55)}
+.ckd form{padding:24px 28px}
+.ckdh{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}
+.ckdh h2{font:600 22px/1.2 Outfit,Inter,sans-serif;margin:0}
+.ckd .ckx{position:static;flex:none}
+.ckdi{font-size:14.5px;line-height:1.55;color:#3d4d59;margin:0 0 18px}
+.ckc{border:1px solid #dbe3e9;border-radius:14px;padding:15px 18px;margin-bottom:10px}
+.ckch{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ckc h3{font:600 16px/1.3 Inter,sans-serif;margin:0}
+.ckc p{margin:6px 0 0;font-size:14px;line-height:1.5;color:#4a5a66}
+.ckon{font-size:13px;font-weight:600;color:#1d7a4a;white-space:nowrap}
+.cksw{position:relative;display:inline-block;width:48px;height:28px;flex:none}
+.cksw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;z-index:1}
+.cksw span{position:absolute;inset:0;border-radius:999px;background:#b9c6cf;transition:background .2s}
+.cksw span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.cksw input:checked+span{background:var(--blue)}
+.cksw input:checked+span::after{transform:translateX(20px)}
+.cksw input:focus-visible+span{outline:3px solid var(--yel);outline-offset:2px}
+.ckdb{position:sticky;bottom:-24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px -28px -24px;padding:14px 28px 24px;background:#fff;border-top:1px solid #e6ecf0}
+.ckdb .btn{min-height:46px;padding:0 12px}
+html.ckmo{overflow:hidden}
+.ckl{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.ftb .ckl{color:#a8b8c4}
+.lfoot .ckl{color:#fff}
+@media(max-width:860px){
+ .ckb{left:0;right:0;bottom:0;width:auto;transform:translateY(100%);grid-template-columns:1fr;gap:16px;padding:20px 18px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;border-width:1px 0 0;max-height:88vh;overflow:auto}
+ .ckb.on{transform:none}
+ .ckb h2{font-size:18px;padding-right:40px}
+ .ckb p{font-size:14px}
+ .ckbt{display:grid;grid-template-columns:1fr 1fr}
+ .ckbt .btn{min-width:0}
+ .ckbt .ckp{grid-column:1/-1;grid-row:2}
+}
+@media(max-width:560px){.ckd form{padding:20px 18px}.ckdb{bottom:-20px;margin:8px -18px -20px;padding:12px 18px 18px;grid-template-columns:1fr 1fr}.ckdb [data-ck=save]{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){.ckb,.cksw span,.cksw span::after{transition:none}}

@@ -65,10 +65,14 @@ if(mp){const P=[['Prato',43.88,11.10,1,'r'],['Verona',45.44,10.99,1,'r'],['Manto
  $$('[data-city]').forEach(li=>{const on=v=>{const c=mp.querySelector(`circle[data-c="${li.dataset.city}"]`);if(c)c.classList.toggle('hl',v);li.classList.toggle('hl',v)};
   li.addEventListener('pointerenter',()=>on(true));li.addEventListener('pointerleave',()=>on(false))})}
 
-/* Google Ads: keep where the visit came from (gclid, utm_*, kw) for the lead event, for this tab only */
-const AT=(()=>{let a={};try{a=JSON.parse(sessionStorage.getItem('l83-at')||'{}')}catch(e){}
+/* Google Ads: where the visit came from (gclid, utm_*, kw) goes with the lead event. It is kept for the rest of the
+   visit (sessionStorage, this tab only) only with marketing consent; without it, only on the page it arrived on. */
+const mkt=()=>!!(window.L83_C&&window.L83_C.m);
+const AT=(()=>{let a={};try{if(mkt())a=JSON.parse(sessionStorage.getItem('l83-at')||'{}')}catch(e){}
  const q=new URLSearchParams(location.search),n={};['gclid','gbraid','wbraid','utm_source','utm_medium','utm_campaign','utm_term','utm_content','kw'].forEach(k=>{const v=q.get(k);if(v)n[k]=v.slice(0,200)});
- if(Object.keys(n).length){a=Object.assign(n,{landing:location.pathname});try{sessionStorage.setItem('l83-at',JSON.stringify(a))}catch(e){}}return a})();
+ if(Object.keys(n).length)a=Object.assign(n,{landing:location.pathname});return a})();
+const keepAT=()=>{try{if(mkt()&&Object.keys(AT).length)sessionStorage.setItem('l83-at',JSON.stringify(AT));else if(!mkt())sessionStorage.removeItem('l83-at')}catch(e){}};
+keepAT();document.addEventListener('l83:consent',keepAT);
 window.L83_AT=AT;
 /* Google Ads conversions: fill in 'AW-XXXXXXXXX/label' once the account has them; empty means dataLayer events only */
 window.L83_ADS=window.L83_ADS||{lead:'',call:''};

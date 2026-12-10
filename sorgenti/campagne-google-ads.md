@@ -7,8 +7,8 @@ Il dominio qui sotto è quello del prototipo: sostituitelo con quello definitivo
 ## Prima di accendere le campagne
 
 1. **Collegare i moduli.** Oggi i moduli mostrano tutto il percorso ma non inviano nulla: destinatari e CRM sono in `RES` dentro `assets/forms.js`.
-2. **Banner cookie con Consent Mode v2.** Per misurare le conversioni Google Ads in Italia serve il consenso dell'utente: il sito non ha ancora un banner.
-3. **Tag Google.** Installare il tag Google (gtag.js o Google Tag Manager) con l'ID dell'account Ads e di GA4. Il sito invia già gli eventi in `dataLayer`.
+2. **Consenso ai cookie.** Il banner c'è già (`assets/consent.js`) e imposta Google Consent Mode v2: tutto negato finché l'utente non sceglie, poi `analytics_storage` segue «Misurazione» e `ad_storage`, `ad_user_data`, `ad_personalization` seguono «Marketing». Ogni scelta manda anche l'evento `consent_update` in `dataLayer`.
+3. **Tag Google.** Installare il tag Google (gtag.js o Google Tag Manager) con l'ID dell'account Ads e di GA4, **dopo** lo script del consenso nel `<head>`. Scegliere tra Consent Mode di base (i tag partono solo dopo il consenso) e avanzata (senza consenso inviano solo segnali senza cookie). Il sito invia già gli eventi in `dataLayer`.
 4. **Conversioni.** Creare in Google Ads due azioni di conversione e incollarne gli ID in `window.L83_ADS` (in `assets/site.js`):
    - `lead`: «Richiesta dal modulo», scatta con l'evento `generate_lead`, a ogni richiesta commerciale completata (commessa, e-commerce, spazi, consulenza, demo);
    - `call`: «Clic sul numero di telefono», scatta con l'evento `click_to_call`.
@@ -19,7 +19,7 @@ Il dominio qui sotto è quello del prototipo: sostituitelo con quello definitivo
    utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={adgroupid}&utm_term={keyword}
    ```
 
-   Il sito conserva gclid, parametri UTM e `kw` per tutta la visita e li aggiunge all'evento del modulo.
+   Il sito aggiunge gclid, parametri UTM e `kw` all'evento del modulo. Con il consenso «Marketing» li conserva per tutta la visita; senza, solo sulla pagina di arrivo.
 6. **Indicizzazione.** Le landing restano `noindex`: vanno bene per gli annunci, non compaiono nei risultati organici.
 
 ## Parole chiave escluse per tutte le campagne

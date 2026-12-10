@@ -30,12 +30,32 @@ cosa preparare prima di accenderle (moduli collegati, banner cookie, tag Google,
   `/campagne/deposito-merci?kw=verona` o `/campagne/outsourcing?kw=facchinaggio`; per città e regioni
   sceglie anche la zona nel modulo. Valgono solo le varianti previste in `mk_site.py`; le altre lasciano
   il titolo normale.
-- **Provenienza del clic.** `gclid`, `gbraid`, `wbraid`, parametri UTM e `kw` restano in memoria per la
-  visita (sessionStorage) e si aggiungono all'evento del modulo in `dataLayer`.
+- **Provenienza del clic.** `gclid`, `gbraid`, `wbraid`, parametri UTM e `kw` si aggiungono all'evento del
+  modulo in `dataLayer`. Con il consenso «Marketing» restano in memoria per la visita (sessionStorage);
+  senza, valgono solo sulla pagina di arrivo.
 - **Conversioni.** Ogni richiesta commerciale completata manda `generate_lead`, ogni clic sul numero
   `click_to_call`. Gli ID delle conversioni Google Ads vanno in `window.L83_ADS` (`assets/site.js`).
 - **Barra su telefono.** In basso compaiono «Chiama» e il pulsante della richiesta quando l'intestazione
   è passata e il modulo non è sullo schermo.
+
+## Banner cookie
+
+Ogni pagina ha un banner cookie sullo stile di iubenda, scritto seguendo le linee guida del Garante Privacy
+(giugno 2021), con Google Consent Mode v2:
+
+- alla prima visita compare il banner con «Accetta», «Rifiuta» (con lo stesso aspetto) e «Personalizza»;
+  la X chiude il banner e lascia attivi solo i cookie tecnici, come «Rifiuta»;
+- «Personalizza» apre le preferenze: Necessari (sempre attivi), Misurazione (Google Analytics 4),
+  Marketing (Google Ads);
+- la scelta vale 6 mesi (cookie tecnico `l83_consent`), poi il banner ricompare; «Preferenze cookie» nel
+  piè di pagina lo riapre in ogni momento;
+- nel `<head>`, prima di qualsiasi tag, Consent Mode parte con tutto negato e applica subito la scelta
+  salvata; ogni nuova scelta aggiorna il consenso e manda l'evento `consent_update` in `dataLayer`.
+
+Il codice è in `assets/consent.js` (stile in `assets/site.css`). Prima della pubblicazione: indicare
+l'indirizzo della cookie policy (oggi il banner porta alla privacy policy iubenda) e tenere le categorie
+allineate ai servizi davvero installati. Se Logi83 attiva la Cookie Solution di iubenda, che conserva
+anche il registro dei consensi, il banner si sostituisce con il codice del pannello iubenda.
 
 I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-food`, `/#lp-ecommerce`,
 `/#lp-lavora`) portano alle landing in `/campagne/`. Le pagine inesistenti mostrano `404.html`.
@@ -49,6 +69,7 @@ I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-foo
 | `assets/site.css` | Stile comune a tutte le pagine |
 | `assets/site.js` | Menu a tendina, menu mobile, animazioni allo scorrimento, mappa e filtri delle news, tracciamento delle campagne e barra delle landing su telefono |
 | `assets/forms.js` | Moduli a passi (analisi, preventivi, corsi, contatti, candidature): non inviano nulla |
+| `assets/consent.js` | Banner cookie e preferenze, con Google Consent Mode v2 |
 | `js/three.min.js` | three.js r149, caricato dalla schermata di caricamento |
 | `3d/scene.bgz` (`scene.bin`) | Geometria del magazzino compressa con meshoptimizer (+ gzip), carrello animato, sonda di luce |
 | `3d/scene.json` | Materiali, gruppi di disegno, scheletro del carrello |

@@ -45,6 +45,8 @@ qui restano le cose da confermare o fornire prima della pubblicazione.
   Pagine: `/campagne/food-beverage`
 - Mansioni, sedi e turni aperti vanno confermati con l'ufficio del personale.  
   Pagine: `/campagne/lavora-con-noi`
+- Banner cookie: indicare l'indirizzo della cookie policy (oggi il banner porta alla privacy policy iubenda) e verificare che le categorie (misurazione: Google Analytics 4; marketing: Google Ads) corrispondano ai servizi installati. Con la Cookie Solution di iubenda il banner si sostituisce con il codice del pannello iubenda.  
+  Pagine: `tutte le pagine`
 - Pagina di atterraggio. Traffico da Google Ads, ricerche «logistica in outsourcing» e «esternalizzare magazzino».  
   Pagine: `/campagne/outsourcing`
 - Pagina di atterraggio. Traffico da LinkedIn Ads, direttori supply chain e operations del Food & Beverage.  
