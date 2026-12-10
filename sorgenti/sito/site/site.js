@@ -87,6 +87,18 @@ if(lb&&lh&&lf&&'IntersectionObserver'in window){let past=false,form=false;
  new IntersectionObserver(es=>{past=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;upd()}).observe(lh);
  new IntersectionObserver(es=>{form=es[0].isIntersecting;upd()},{rootMargin:'0px 0px -30% 0px'}).observe(lf)}
 
+/* back to top, bottom right. On the home page it shows once the 3D story is behind the reader and goes back to
+   the content just under it, not to the 3D scene; elsewhere it shows after the first screen and goes to the top */
+{const story=$('#story'),tt=document.createElement('button');tt.type='button';tt.className='totop';
+ tt.setAttribute('aria-label',story?'Torna all\'inizio dei contenuti':'Torna su');tt.title=tt.getAttribute('aria-label');
+ tt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';document.body.append(tt);
+ const target=()=>story?story.nextElementSibling:null;let tr=0;
+ const upd=()=>{tr=0;const t=target();tt.classList.toggle('on',t?t.getBoundingClientRect().top<-innerHeight*.5:scrollY>innerHeight)};
+ addEventListener('scroll',()=>{if(!tr)tr=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd();
+ tt.addEventListener('click',()=>{const t=target(),hh=hd?hd.offsetHeight:0;
+  scrollTo({top:t?Math.max(0,t.getBoundingClientRect().top+scrollY-hh):0,behavior:RM?'auto':'smooth'});
+  const f=t||document.getElementById('main');if(f){if(!f.hasAttribute('tabindex'))f.setAttribute('tabindex','-1');f.focus({preventScroll:true})}})}
+
 /* news filter */
 const nf=$$('[data-filter]');
 if(nf.length)nf.forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.filter;nf.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));

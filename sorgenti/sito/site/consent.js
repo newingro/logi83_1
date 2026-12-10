@@ -3,7 +3,9 @@
    choice from the l83_consent cookie; this file shows the banner and saves the choice.
    - X closes the banner and keeps only technical cookies, like "Rifiuta"
    - "Accetta" and "Rifiuta" look the same; "Personalizza" chooses category by category
-   - the choice lasts 6 months, then the banner comes back; "Preferenze cookie" in the footer reopens it
+   - the choice lasts 6 months, then the banner comes back; "Preferenze cookie" in the footer reopens it,
+     and so does the shield button bottom left, shown once a choice is made
+   - on the home page everything waits for the 3D loading screen to finish
    Categories: s = misurazione (Google Analytics 4), m = marketing (Google Ads). */
 (()=>{
 const POLICY='https://www.iubenda.com/app/privacy-policy/7855354/legal';   // replace with the cookie policy page once Logi83 confirms it
@@ -17,14 +19,14 @@ function save(s,m){
  if(window.gtag)gtag('consent','update',{analytics_storage:g(c.s),ad_storage:g(c.m),ad_user_data:g(c.m),ad_personalization:g(c.m)});
  if(window.dataLayer)dataLayer.push({event:'consent_update',consent_misurazione:c.s,consent_marketing:c.m});
  document.dispatchEvent(new CustomEvent('l83:consent',{detail:c}));
- hideBanner()}
+ hideBanner();showFab()}
 
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const link=`<a href="${esc(POLICY)}" target="_blank" rel="noopener">privacy e cookie policy</a>`;
 
 /* banner */
 let bn=null;
-function showBanner(){if(bn)return;
+function showBanner(){if(bn)return;hideFab();
  bn=document.createElement('section');bn.className='ckb';bn.setAttribute('aria-label','Informativa sui cookie');
  bn.innerHTML=`<button type="button" class="ckx" data-ck="x" aria-label="Chiudi: restano attivi solo i cookie tecnici"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <div class="ckt"><h2>Rispettiamo la vostra privacy</h2>
@@ -37,6 +39,21 @@ function showBanner(){if(bn)return;
 function hideBanner(){if(!bn)return;const b=bn;bn=null;
  if(b.contains(document.activeElement)){const m=document.getElementById('main');if(m){m.tabIndex=-1;m.focus({preventScroll:true})}}
  b.classList.remove('on');setTimeout(()=>b.remove(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)}
+
+/* after a choice: a small shield bottom left reopens the preferences */
+let fab=null;
+function showFab(){if(!fab){fab=document.createElement('button');fab.type='button';fab.className='ckf';fab.setAttribute('data-cookie-prefs','');
+  fab.setAttribute('aria-label','Preferenze cookie');fab.title='Preferenze cookie';
+  fab.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ckfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a9be0"/><stop offset="1" stop-color="#0a5f96"/></linearGradient></defs>'
+   +'<path d="M14 2.5 4.5 6v7.6c0 6 4 11.3 9.5 13 5.5-1.7 9.5-7 9.5-13V6z" fill="url(#ckfg)"/><path d="M9.6 14.4l3.1 3.1 6.1-6.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+   +'<circle cx="23.2" cy="23.4" r="6.2" fill="#e0a95e" stroke="#fff" stroke-width="1.8"/><circle cx="21.4" cy="21.8" r="1" fill="#7a4a1f"/><circle cx="25" cy="22.9" r=".9" fill="#7a4a1f"/><circle cx="22.6" cy="25.6" r=".9" fill="#7a4a1f"/><circle cx="28.3" cy="19.6" r="2.1" fill="#fff"/></svg>';
+  document.body.append(fab)}
+ requestAnimationFrame(()=>fab.classList.add('on'))}
+function hideFab(){if(fab)fab.classList.remove('on')}
+
+/* the home page shows its 3D loading screen first: wait for it */
+function afterLoad(fn){const h=document.documentElement;if(!h.classList.contains('loading'))return fn();
+ const mo=new MutationObserver(()=>{if(!h.classList.contains('loading')){mo.disconnect();setTimeout(fn,700)}});mo.observe(h,{attributes:true,attributeFilter:['class']})}
 
 /* preferences */
 let dl=null,back=null;
@@ -65,5 +82,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cookie-pre
 window.L83_CONSENT={open:()=>openPrefs(),get:()=>window.L83_C||null};
 
 const c=window.L83_C;
-if(!c||c.v!==VERSION||Date.now()-c.t>DAYS*864e5)showBanner();
+afterLoad(!c||c.v!==VERSION||Date.now()-c.t>DAYS*864e5?showBanner:showFab);
 })();

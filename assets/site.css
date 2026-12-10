@@ -762,3 +762,26 @@ html.ckmo{overflow:hidden}
  .story .step.hero .ctas{margin-top:12px}
  .story .step.hero .btn{min-height:42px}
 }
+/* cookie shield bottom left (consent.js) and back to top bottom right (site.js) */
+.ckf,.totop{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));z-index:900;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;background:#fff;border:1px solid #dbe3e9;box-shadow:0 8px 24px rgba(15,28,39,.16);opacity:0;visibility:hidden;transform:translateY(12px) scale(.92);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s linear .35s,box-shadow .2s}
+.ckf{left:16px}
+.totop{right:16px;color:var(--blue2)}
+.ckf.on,.totop.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.ckf:hover,.totop:hover{box-shadow:0 10px 30px rgba(15,28,39,.26)}
+.ckf svg{width:30px;height:30px}
+.totop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html.dockon .ckf,html.dockon .totop,html.ckmo .totop{opacity:0;visibility:hidden;pointer-events:none}
+@media(max-width:899px){body:has(#lpbar) .ckf,body:has(#lpbar) .totop{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.ckf,.totop{transition:none}}
+/* home loading screen: the mark materialises with the loading progress */
+.lmk{display:grid;justify-items:center;gap:clamp(14px,2.6vh,24px)}
+.lsv{width:clamp(104px,15vw,156px);height:auto;overflow:visible}
+.lgh path{fill:none;stroke:rgba(15,125,194,.14);stroke-width:4;stroke-linejoin:round}
+.lol path{fill:none;stroke:#0f7dc2;stroke-width:4.5;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:max(0,calc(1 - var(--p,0) * 1.7))}
+.lfi path{fill:url(#lgr)}
+.lscan{fill:#8fd0f7;filter:drop-shadow(0 0 8px rgba(42,155,224,.95));transition:opacity .3s}
+.lwm{display:flex;font:600 clamp(26px,3.6vw,36px)/1 Outfit,Inter,sans-serif;letter-spacing:.08em;color:var(--ink)}
+.lwm i{font-style:normal;opacity:.1;transform:translateY(8px);filter:blur(3px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1),filter .55s ease}
+.lwm i.on{opacity:1;transform:none;filter:none}
+.ldb .lstep{margin-top:clamp(16px,3vh,26px)}
+@media(prefers-reduced-motion:reduce){.lwm i,.lscan{transition:none}}

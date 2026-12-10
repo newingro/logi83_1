@@ -53,6 +53,9 @@ Ogni pagina ha un banner cookie sullo stile di iubenda, scritto seguendo le line
 - nel `<head>`, prima di qualsiasi tag, Consent Mode parte con tutto negato e applica subito la scelta
   salvata; ogni nuova scelta aggiorna il consenso e manda l'evento `consent_update` in `dataLayer`.
 
+In home il banner aspetta la fine della schermata di caricamento del 3D. Dopo la scelta (Accetta,
+Rifiuta o X) resta in basso a sinistra uno scudo con il biscotto che riapre le preferenze.
+
 Il codice è in `assets/consent.js` (stile in `assets/site.css`). Prima della pubblicazione: indicare
 l'indirizzo della cookie policy (oggi il banner porta alla privacy policy iubenda) e tenere le categorie
 allineate ai servizi davvero installati. Se Logi83 attiva la Cookie Solution di iubenda, che conserva
@@ -68,7 +71,7 @@ I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-foo
 | `index.html` | La home, codice della scena 3D compreso |
 | `azienda/`, `servizi/`, `logistic-lab/`, `contatti/`, `campagne/`, `404.html` | Le altre pagine, HTML statico |
 | `assets/site.css` | Stile comune a tutte le pagine |
-| `assets/site.js` | Menu a tendina, menu mobile, animazioni allo scorrimento, mappa e filtri delle news, tracciamento delle campagne e barra delle landing su telefono |
+| `assets/site.js` | Menu a tendina, menu mobile, animazioni allo scorrimento, mappa e filtri delle news, tracciamento delle campagne, barra delle landing su telefono e freccia per tornare su (in home riporta all'inizio dei contenuti sotto il 3D) |
 | `assets/forms.js` | Moduli a passi (analisi, preventivi, corsi, contatti, candidature): non inviano nulla |
 | `assets/consent.js` | Banner cookie e preferenze, con Google Consent Mode v2 |
 | `js/three.min.js` | three.js r149, caricato dalla schermata di caricamento |
@@ -100,7 +103,9 @@ pallet: lo illuminano il sole, una sonda di luce presa dalla stessa scena e la s
 si spegne quando passa nell'ombra delle scaffalature. La resa dei colori è la stessa dei rendering
 (Khronos PBR Neutral).
 
-La schermata di caricamento prepara tutto prima di mostrare la pagina:
+La schermata di caricamento non mostra percentuali: il logo Logi83 si materializza man mano che la scena
+si carica (prima il contorno, poi il riempimento che sale con una linea di scansione, poi le lettere).
+Prepara tutto prima di mostrare la pagina:
 
 1. **Verifica della scheda grafica**: senza WebGL 2, con rendering software o con il risparmio
    dati attivo si mostra subito l'immagine renderizzata. Sui computer con memoria sufficiente si

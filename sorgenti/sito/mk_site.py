@@ -217,17 +217,24 @@ DOCKJS = r'''/* phones and portrait screens: the four phase cards leave the scen
   trk.style.transform='translateY('+(-e*DOCK).toFixed(1)+'px)';
   P.forEach((x,i)=>{x[1].style.opacity=cl(1-Math.abs(e-i)*1.4).toFixed(3)});
   bars.forEach((b,i)=>b.style.setProperty('--p',cl(i<n-1?f-i:(f-i)/1.5).toFixed(3)));
-  dock.classList.toggle('on',u>=.07)}
+  dock.classList.toggle('on',u>=.07);
+  document.documentElement.classList.toggle('dockon',u>=.07&&story.getBoundingClientRect().bottom>innerHeight*.5)}
  function mode(){const p=PORT();
   if(p!==on){on=p;
    if(on){if(!dock)build();P.forEach(x=>trk.append(x[1]));story.classList.add('docked')}
-   else{P.forEach(x=>{x[0].append(x[1]);x[1].style.opacity=''});story.classList.remove('docked');story.style.removeProperty('--dock');DOCK=0;rendered=false}}
+   else{P.forEach(x=>{x[0].append(x[1]);x[1].style.opacity=''});document.documentElement.classList.remove('dockon');story.classList.remove('docked');story.style.removeProperty('--dock');DOCK=0;rendered=false}}
   if(on)measure();upd()}
  addEventListener('scroll',()=>{if(on&&!raf)raf=requestAnimationFrame(()=>{raf=0;upd()})},{passive:true});
  addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(mode,120)});
  if(document.fonts)document.fonts.ready.then(()=>{if(on){measure();upd()}});
  mode()}
 '''
+
+LMK = '<div class="lmk" id="lmk" role="progressbar" aria-label="Caricamento della scena 3D" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg class="lsv" viewBox="90 143 406 400" aria-hidden="true"><defs><linearGradient id="lgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a9be0"/><stop offset="1" stop-color="#0a5f96"/></linearGradient><clipPath id="lmc"><rect x="90" y="533" width="406" height="0"/></clipPath></defs><g class="lgh"><path d="M265 153 289 195 173 397H220L196 440H100Z"/><path d="M321 245 345 287 229 489H461L486 532H156Z"/></g><g class="lol"><path pathLength="1" d="M265 153 289 195 173 397H220L196 440H100Z"/><path pathLength="1" d="M321 245 345 287 229 489H461L486 532H156Z"/></g><g class="lfi" clip-path="url(#lmc)"><path d="M265 153 289 195 173 397H220L196 440H100Z"/><path d="M321 245 345 287 229 489H461L486 532H156Z"/></g><rect class="lscan" x="90" y="531" width="406" height="4" rx="2"/></svg><b class="lwm" aria-hidden="true"><i>L</i><i>O</i><i>G</i><i>I</i><i>8</i><i>3</i></b></div>'
+# drawn outline first, then the solid mark rises from the bottom with a scan line; the letters of LOGI83 follow
+LMKJS = ("const LMK=$('#lmk'),LMR=LMK&&LMK.querySelector('#lmc rect'),LMS=LMK&&LMK.querySelector('.lscan'),LML=LMK?[...LMK.querySelectorAll('.lwm i')]:[];\n"
+         "function lmk(p){if(!LMK)return;const y=533-380*p;LMK.style.setProperty('--p',p.toFixed(4));LMR.setAttribute('y',y.toFixed(1));LMR.setAttribute('height',(380*p+2).toFixed(1));"
+         "LMS.setAttribute('y',(y-2).toFixed(1));LMS.style.opacity=p>.003&&p<.997?1:0;LML.forEach((l,i)=>l.classList.toggle('on',p>=.12+i*.14));LMK.setAttribute('aria-valuenow',Math.round(p*100))}")
 
 # Google Consent Mode v2: everything denied until the visitor chooses; a saved choice (l83_consent, 6 months) applies at once.
 # It must stay before any Google tag. The banner itself is assets/consent.js.
@@ -1106,6 +1113,12 @@ def home(single, base_css):
                 "h=location.hash.slice(1);if(m[h])location.replace(m[h]);document.documentElement.classList.add('js')})()</script>\n")
     s = rep(s, '<meta name="robots" content="noindex, nofollow">', '<meta name="robots" content="noindex, nofollow">\n' + CONSENT_HEAD)
     s = rep(s, '</head>', redirect + SPEC + '\n</head>')
+    # loading screen: the Logi83 mark materialises as the scene loads (no percentage)
+    s, n = re.subn(r'<div class="ldb"><span class="logo">.*?</span><div class="lnum" aria-hidden="true"><span id="lpc">0</span><i>%</i></div>', lambda m: '<div class="ldb">' + LMK, s, count=1, flags=re.S); assert n == 1
+    s = rep(s, '<div class="lline" aria-hidden="true"><i id="lbar"></i></div>', '')
+    s = rep(s, "LDB=$('#lbar'),LDP=$('#lpc'),LDT=LDV&&LDV.querySelector('p');", "LDT=LDV&&LDV.querySelector('.lstep');\n" + LMKJS)
+    s = rep(s, "LDB.style.transform='scaleX('+pD.toFixed(4)+')';LDP.textContent=Math.round(pD*100);", "lmk(pD);")
+    s = rep(s, "if(p===0){pD=0;LDB.style.transform='scaleX(0)';LDP.textContent='0'}", "if(p===0){pD=0;lmk(0)}")
     s = re.sub(r'<div class="proto">.*?</div>\n</div>\n\n<div id="r-home">', lambda m: '<a class="skip" href="#main">Vai al contenuto</a>\n<div id="r-home">', s, count=1, flags=re.S)
     assert 'class="proto"' not in s
     s, n = re.subn(r'<header class="sh">.*?</header>', lambda m: header(None, '/') + '\n<main id="main">', s, count=1, flags=re.S); assert n == 1

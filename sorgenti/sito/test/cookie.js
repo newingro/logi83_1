@@ -21,7 +21,7 @@ await p.keyboard.press('Escape');await p.waitForTimeout(100);
 R.reopen.closed=!(await p.evaluate(()=>document.querySelector('.ckd').open));R.reopen.focus=await p.evaluate(()=>document.activeElement.matches('[data-cookie-prefs]'));
 await c.close();
 // 2. Accetta
-c=await ctxOf(1440,900);p=await page(c,'/');
+c=await ctxOf(1440,900);p=await page(c,'/');await p.waitForFunction(()=>document.querySelector('.ckb.on'),null,{timeout:120000});
 R.home={banner:await banner(p),z:await p.evaluate(()=>{const e=document.querySelector('.ckb'),r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return e.contains(t)})};
 if(dir)await p.screenshot({path:dir+'/ck-home-1440.png'});
 await p.click('.ckb [data-ck=yes]');R.yes={cookie:await ck(c),consent:await consentCalls(p)};
