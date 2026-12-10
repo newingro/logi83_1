@@ -3,7 +3,7 @@
 Prototipo di design del nuovo sito di Logi83, multipagina. La home ha una scena 3D in tempo reale
 (three.js, luce calcolata con Cycles) che segue un pallet dal ricevimento alla spedizione mentre si
 scorre; le altre pagine hanno un'intestazione classica con immagine, menu a tendina e percorso.
-Non è il sito pubblicato: i moduli non inviano nulla e le immagini sono rendering di un magazzino tipo.
+Non è il sito pubblicato: i moduli non inviano nulla, e testi, numeri e foto vanno validati con Logi83.
 
 ## Pagine
 
@@ -34,7 +34,8 @@ I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-foo
 | `3d/lm/` | Lightmap calcolate con Cycles: 4096 px per i computer, 2048 px per telefoni e tablet |
 | `3d/tex/` | Texture dei materiali (cartoni, legno, pavimento, insegne) |
 | `f/d/000.webp`, `f/m/000.webp` | Immagine renderizzata mostrata al posto del 3D sui dispositivi troppo lenti |
-| `img/` | Rendering usati nelle pagine, loghi delle certificazioni e dei partner (`img/loghi/`), schema del software |
+| `img/foto/` | Le foto delle pagine, ognuna in 4 larghezze (480, 768, 1024 e 1536 px): il browser scarica quella adatta allo schermo |
+| `img/loghi/` | Loghi delle certificazioni e dei partner |
 | `questionario/` | Questionario per il nuovo sito (le risposte si salvano solo nella versione su Claude) |
 | `sorgenti/sito/` | Template e script che generano il sito (`baked_scene.js` è la scena, `mk_site.py` le pagine, `site/` stile e script comuni, `test/` i controlli) |
 | `sorgenti/rendering/` | Script Blender: scena, rendering Cycles, bake delle luci (`lm_*.py`), esportazione per il web |
@@ -78,7 +79,8 @@ Dalla cartella degli script:
 2. `build_proto.py`: aggiunge la scena 3D e crea `single.html`, la home completa in un unico file.
 3. `mk_site.py`: da `single.html` crea la home multipagina e genera tutte le altre pagine con
    intestazione, menu, piè di pagina, stile (`site/pages.css`) e script comuni (`site/site.js`,
-   `site/forms.js`). Contenuti, menu e testi delle pagine sono in questo file.
+   `site/forms.js`). Contenuti, menu e testi delle pagine sono in questo file. Prepara anche le foto: dagli originali
+   in `foto/` crea le versioni in 4 larghezze e sceglie per ognuna il punto da tenere al centro quando la cornice la ritaglia.
 
 I controlli in `test/` usano Playwright: `serve.py` simula gli indirizzi puliti di Vercel,
 `test.js` apre ogni pagina su computer e telefono e cerca errori, link rotti, id duplicati e

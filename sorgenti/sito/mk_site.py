@@ -8,6 +8,7 @@ from html import escape as E
 SP = '/tmp/claude-0/s/824075182483/scratchpad/'
 OUT = '/home/user/logi83-prototipo/'
 SITE = SP + 'site/'
+FOTOSRC = SP + 'foto/src/'   # the photos as supplied (1536 x 1024 WebP)
 
 TEL, TELH = '+39 0574 19 40340', 'tel:+3905741940340'
 MAIL, PEC = 'info@logi83srl.it', 'logi83@legalmail.it'
@@ -63,10 +64,10 @@ NAV = [
         ('Logistica in outsourcing', '/servizi/logistica-in-outsourcing', 'Il vostro magazzino gestito da noi', 'forklift'),
         ('Software AI per la logistica', '/servizi/software-ai-per-la-logistica', 'Pianificazione di persone e attività', 'ai'),
         ('Logistica per e-commerce', '/servizi/logistica-per-ecommerce', 'Ordini preparati, personalizzati, spediti', 'cart')],
-     ('img', '/servizi/logistica-in-outsourcing#analisi', 'forklift', 'Analisi di fattibilità', 'Volumi, spazi, costi e tempi del vostro magazzino', 'Richiedila')),
+     ('img', '/servizi/logistica-in-outsourcing#analisi', 'riunione', 'Analisi di fattibilità', 'Volumi, spazi, costi e tempi del vostro magazzino', 'Richiedila')),
     ('lab', 'LogisticLab', '/logistic-lab', 'Il nostro progetto per la formazione e la sicurezza di chi lavora in magazzino.', [
         ('Corsi per magazzinieri e addetti alla logistica di magazzino', '/logistic-lab/corsi', 'Sicurezza, mezzi e procedure, in aula e in magazzino', 'cap')],
-     ('img', '/logistic-lab/corsi', 'people', 'I corsi di LogisticLab', 'Per chi lavora o vuole lavorare in magazzino', 'Scopri i corsi')),
+     ('img', '/logistic-lab/corsi', 'formazione', 'I corsi di LogisticLab', 'Per chi lavora o vuole lavorare in magazzino', 'Scopri i corsi')),
     ('contatti', 'Contatti', '/contatti', 'Chiamateci, scriveteci o venite a trovarci: vi mettiamo in contatto con la persona giusta.', [
         ('Dove siamo', '/contatti/dove-siamo', '15 sedi tra Tirreno e Adriatico', 'pin'),
         ('Lavora con noi', '/contatti/lavora-con-noi', 'Magazzinieri, carrellisti, addetti al picking', 'people')],
@@ -89,7 +90,48 @@ LOGOS = {'bv': 'ISO 9001 Bureau Veritas Certification', 'accredia': 'Accredia', 
          'strategia': 'Strategia Futura', 'skills': 'Skills Società Cooperativa', 'spazio': 'Spazio Società Cooperativa'}
 VER = {}
 
-def img(k, alt=None, cls='', lazy=True, sizes=''):
+# photos: key -> (source file, alt text, focal point kept in view when a frame crops the photo)
+FOTO = {
+    'formazione': ('17', "Un'addetta mostra a due colleghi come leggere con lo scanner il codice a barre di un collo, al banco del magazzino", '50% 35%'),
+    'polo': ('18', 'Polo logistico con baie di carico, camion in sosta e un carrello elevatore con un pallet, tra le colline toscane', '50% 58%'),
+    'imballo': ('19', "Un'addetta al banco imballo legge con lo scanner l'etichetta di un pacco pronto per la spedizione", '50% 40%'),
+    'benvenuto': ('20', 'Una responsabile di magazzino accoglie un nuovo collega con una stretta di mano', '55% 35%'),
+    'tablet': ('21', 'Una manager consulta un sito sul tablet; oltre la vetrata, il piazzale con un camion e un carrello elevatore', '45% 40%'),
+    'pianificazione': ('22', 'Una pianificatrice studia sul monitor grafici e calendario delle attività; oltre la vetrata, il magazzino al lavoro', '50% 40%'),
+    'squadra': ('23', 'Una capoturno con il tablet e due colleghi in gilet ad alta visibilità camminano sul percorso pedonale del magazzino', '50% 30%'),
+    'layout': ('24', 'Due consulenti studiano la planimetria di un magazzino, con i flussi delle merci disegnati a colori', '50% 45%'),
+    'corsia': ('25', 'Corsia tra scaffalature porta pallet piene di colli, con un carrello retrattile in fondo', '50% 55%'),
+    'riunione': ('26', 'Due manager e un responsabile di magazzino discutono il piano di carico dei camion', '50% 40%'),
+    'coordinamento': ('27', "Una coordinatrice mostra sul tablet il piano di lavoro a un operatore, camminando nel magazzino", '45% 35%'),
+    'soppalco': ('28', 'Tre persone osservano dal soppalco il magazzino: carrelli elevatori al lavoro, pallet e camion alle baie di carico', '50% 50%'),
+}
+FW = (480, 768, 1024, 1536)
+FCOL = {}
+def make_photos():
+    """Responsive WebP variants of every photo, and its average colour (shown while it loads)."""
+    from PIL import Image
+    os.makedirs(OUT + 'img/foto', exist_ok=True)
+    for k, (n, a, pos) in FOTO.items():
+        src = FOTOSRC + n + '.webp'
+        im = Image.open(src).convert('RGB')
+        FCOL[k] = '#%02x%02x%02x' % im.resize((1, 1), Image.BOX).getpixel((0, 0))
+        for w in FW:
+            dst = OUT + 'img/foto/%s-%d.webp' % (k, w)
+            if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(src):
+                continue
+            r = im if w == im.width else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+            r.save(dst, 'WEBP', quality=80, method=6)
+SZ = {'hero': '(max-width: 980px) 92vw, 560px', 'half': '(max-width: 980px) 92vw, 600px', 'wide': '(max-width: 1240px) 92vw, 1200px',
+      'card': '(max-width: 980px) 92vw, 660px', 'menu': '300px', 'thumb': '(max-width: 980px) 80vw, 300px'}
+def pic(k, sizes='half', alt=None, lazy=True, cls=''):
+    n, a, pos = FOTO[k]
+    return ('<img src="/img/foto/%s-1024.webp" srcset="%s" sizes="%s" width="1536" height="1024" alt="%s"%s style="object-position:%s;background-color:%s"%s decoding="async">') % (
+        k, ', '.join('/img/foto/%s-%d.webp %dw' % (k, w, w) for w in FW), SZ.get(sizes, sizes), E(a if alt is None else alt),
+        (' class="%s"' % cls) if cls else '', pos, FCOL[k], ' loading="lazy"' if lazy else ' fetchpriority="high"')
+
+def img(k, alt=None, cls='', lazy=True, sizes='half'):
+    if k in FOTO:
+        return pic(k, sizes, alt, lazy, cls)
     a = ALT.get(k, '') if alt is None else alt
     return '<img src="/img/%s.webp" width="1200" height="900" alt="%s"%s%s decoding="async">' % (
         k, E(a), (' class="%s"' % cls) if cls else '', ' loading="lazy"' if lazy else ' fetchpriority="high"')
@@ -105,7 +147,7 @@ def mega(sec, cur):
         u, ' aria-current="page"' if u == cur else '', ico(ic), E(t), E(d)) for t, u, d, ic in kids)
     if feat[0] == 'img':
         _, fu, fi, ft, fd, fc = feat
-        f = '<a class="mmf" href="%s">%s<div><b>%s</b><span>%s</span><em>%s →</em></div></a>' % (fu, img(fi, ''), E(ft), E(fd), E(fc))
+        f = '<a class="mmf" href="%s">%s<div><b>%s</b><span>%s</span><em>%s →</em></div></a>' % (fu, img(fi, '', sizes='menu'), E(ft), E(fd), E(fc))
     elif feat[0] == 'plain':
         _, fu, big, fd, fc = feat
         f = '<a class="mmf plain" href="%s"><span class="big">%s</span><div><b>%s</b><em>%s →</em></div></a>' % (fu, big, E(fd), E(fc))
@@ -148,7 +190,7 @@ def footer():
 
 def proto(src=''):
     links = ''.join('<a href="%s">%s</a>' % (u, E(t)) for t, u in CAMP)
-    return ('<div class="proto"><div class="pw"><span class="pt">Prototipo di design, non pubblicato. Testi e numeri da validare con Logi83.</span>'
+    return ('<div class="proto"><div class="pw"><span class="pt">Prototipo di design, non pubblicato. Testi, numeri e foto da validare con Logi83.</span>'
             '<nav class="pr" aria-label="Landing delle campagne"><span class="lb2">Landing campagne:</span>%s</nav>'
             '<label class="pnt"><input type="checkbox" id="notes" checked> Note</label></div><div class="src">%s</div></div>') % (links, E(src))
 
@@ -194,7 +236,7 @@ def hero(cr, eyebrow, h1, lead, image=None, chip=None, ctas='', visual=None, not
         ch = ''
         if chip:
             ch = '<div class="chip"><span class="ib">%s</span><div><b>%s</b><span>%s</span></div></div>' % (ico(chip[0]), chip[1], E(chip[2]))
-        v = visual or ('<div class="pimg">%s</div>' % img(image, lazy=False))
+        v = visual or ('<div class="pimg">%s</div>' % img(image, lazy=False, sizes='hero'))
         return '<section class="ph"><div class="wrap phw">%s<figure class="phv">%s%s</figure></div></section>' % (txt, v, ch)
     return '<section class="ph txt"><div class="wrap phw">%s</div></section>' % txt
 
@@ -242,11 +284,11 @@ def formsec(form, src, eyebrow, h2, intro, side, fid='richiesta', preset=None, p
         ' pan' if pan else '', fid, sh2(eyebrow, h2, intro), form, src, pr, E(h2), sd)
 
 SVCS = [  # key, title, url, image, short description
-    ('deposito', 'Logistica e deposito merci', '/servizi/logistica-e-deposito-merci', 'racks', 'Ricevimento, stoccaggio e gestione delle scorte nei nostri depositi, con superfici dedicate a Mantova, Verona, Arezzo e Firenze.'),
-    ('consulenza', 'Consulenza logistica', '/servizi/consulenza-logistica', 'wide', 'Analisi dei flussi, layout e organizzazione del magazzino per aumentarne la redditività.'),
-    ('outsourcing', 'Logistica in outsourcing', '/servizi/logistica-in-outsourcing', 'forklift', 'Gestiamo il vostro magazzino con persone nostre, processi condivisi e KPI concordati con voi.'),
-    ('software', 'Software AI per la logistica', '/servizi/software-ai-per-la-logistica', 'software', 'Pianifica persone e attività leggendo i dati di ERP, WMS, gestionale HR ed e-commerce.'),
-    ('ecommerce', 'Logistica per e-commerce', '/servizi/logistica-per-ecommerce', 'picking', 'Stoccaggio, picking, imballo e spedizione degli ordini del vostro shop, anche con confezioni personalizzate.'),
+    ('deposito', 'Logistica e deposito merci', '/servizi/logistica-e-deposito-merci', 'corsia', 'Ricevimento, stoccaggio e gestione delle scorte nei nostri depositi, con superfici dedicate a Mantova, Verona, Arezzo e Firenze.'),
+    ('consulenza', 'Consulenza logistica', '/servizi/consulenza-logistica', 'layout', 'Analisi dei flussi, layout e organizzazione del magazzino per aumentarne la redditività.'),
+    ('outsourcing', 'Logistica in outsourcing', '/servizi/logistica-in-outsourcing', 'coordinamento', 'Gestiamo il vostro magazzino con persone nostre, processi condivisi e KPI concordati con voi.'),
+    ('software', 'Software AI per la logistica', '/servizi/software-ai-per-la-logistica', 'pianificazione', 'Pianifica persone e attività leggendo i dati di ERP, WMS, gestionale HR ed e-commerce.'),
+    ('ecommerce', 'Logistica per e-commerce', '/servizi/logistica-per-ecommerce', 'imballo', 'Stoccaggio, picking, imballo e spedizione degli ordini del vostro shop, anche con confezioni personalizzate.'),
 ]
 def related(skip, title='Altri servizi'):
     cards = [s for s in SVCS if s[0] != skip][:4]
@@ -255,7 +297,7 @@ def related(skip, title='Altri servizi'):
 
 def lcard(k, t, d, u, im=None, cta='Scopri'):
     return '<a class="lc rv%s" href="%s"><div><span class="k">%s</span><h3>%s</h3><p>%s</p><span class="go">%s <i>→</i></span></div>%s</a>' % (
-        '' if im else ' noimg', u, E(k), E(t), d, E(cta), ('<figure>%s</figure>' % img(im, '')) if im else '')
+        '' if im else ' noimg', u, E(k), E(t), d, E(cta), ('<figure>%s</figure>' % img(im, '', sizes='card')) if im else '')
 
 def prevnext(prev=None, nxt=None):
     s = ''
@@ -307,15 +349,15 @@ def swdiagram(anim=True):
 def p_azienda():
     m = hero([('Azienda', None)], 'Azienda', 'Dal 2007 progettiamo efficienza, insieme ai nostri clienti',
              'Logi83 – Servizi Outsourcing è una società di Prato specializzata in outsourcing logistico e organizzazione del magazzino. Oggi lavora in più di 50 magazzini in Italia, con 600 persone e 450 mezzi.',
-             'wide', ('pin', '15 sedi', 'tra Tirreno e Adriatico'),
+             'polo', ('pin', '15 sedi', 'tra Tirreno e Adriatico'),
              '<a class="btn" href="/azienda/chi-siamo">Chi siamo</a><a class="btn ghost" href="/azienda/news">News e casi studio</a>')
     m += subnav('azienda', '/azienda')
     m += '<section class="sec"><div class="wrap">%s<div class="lcg">%s%s%s%s</div></div></section>' % (
         sh2('In questa sezione', 'Conoscere Logi83'),
-        lcard('Chi siamo', 'Un partner logistico nato a Prato', 'Cosa facciamo, come lavoriamo e i numeri del gruppo, dal 2007 a oggi.', '/azienda/chi-siamo', 'people'),
-        lcard('Mission e vision', 'Progettiamo efficienza, insieme', 'I principi della nostra politica per la qualità: cliente, regole, persone e miglioramento continuo.', '/azienda/mission-e-vision', 'racks'),
-        lcard('Partners', 'Le realtà con cui lavoriamo', 'Cooperative partner, associazioni ed enti di certificazione.', '/azienda/partners', 'truck'),
-        lcard('News', 'Casi studio e novità', '+33% di efficienza operativa in 12 mesi: il caso di un\'azienda produttiva, e le altre novità.', '/azienda/news', 'forklift'))
+        lcard('Chi siamo', 'Un partner logistico nato a Prato', 'Cosa facciamo, come lavoriamo e i numeri del gruppo, dal 2007 a oggi.', '/azienda/chi-siamo', 'squadra'),
+        lcard('Mission e vision', 'Progettiamo efficienza, insieme', 'I principi della nostra politica per la qualità: cliente, regole, persone e miglioramento continuo.', '/azienda/mission-e-vision', 'soppalco'),
+        lcard('Partners', 'Le realtà con cui lavoriamo', 'Cooperative partner, associazioni ed enti di certificazione.', '/azienda/partners', 'riunione'),
+        lcard('News', 'Casi studio e novità', '+33% di efficienza operativa in 12 mesi: il caso di un\'azienda produttiva, e le altre novità.', '/azienda/news', 'corsia'))
     m += nums()
     m += ('<section class="sec"><div class="wrap split"><div class="rv"><span class="eyebrow">Qualità certificata</span><p class="big">Un sistema di gestione per la qualità certificato UNI EN ISO 9001:2015</p></div>'
           '<div class="rv" style="--d:1"><p class="intro" style="margin-top:0">Il sistema copre la progettazione e l\'erogazione di servizi di facchinaggio e logistica di magazzino ed è certificato da Bureau Veritas, con accreditamento Accredia. Siamo associati a Confindustria Firenze.</p>'
@@ -326,7 +368,7 @@ def p_azienda():
 def p_chi_siamo():
     m = hero([('Azienda', '/azienda'), ('Chi siamo', None)], 'Azienda · Chi siamo', 'Un partner logistico nato a Prato, al lavoro in oltre 50 magazzini',
              'Dal 2007 ci occupiamo di outsourcing logistico: gestiamo magazzini, facchinaggio e servizi collegati per conto dei nostri clienti, nei loro spazi o nei nostri depositi.',
-             'people', ('clock', 'Dal 2007', 'sede a Prato'))
+             'squadra', ('clock', 'Dal 2007', 'sede a Prato'))
     m += subnav('azienda', '/azienda/chi-siamo')
     m += ('<section class="sec"><div class="wrap split"><div class="rv"><span class="eyebrow">Cosa facciamo</span><p class="big">Facciamo funzionare i magazzini dei nostri clienti</p></div>'
           '<div class="prose rv" style="--d:1"><p>Le aziende ci affidano il loro magazzino, o una parte del lavoro: ricevimento, stoccaggio, picking, preparazione degli ordini e spedizione. Noi mettiamo persone formate, mezzi e un metodo, e misuriamo il servizio con indicatori concordati commessa per commessa.</p>'
@@ -357,7 +399,7 @@ def p_chi_siamo():
 def p_mission():
     m = hero([('Azienda', '/azienda'), ('Mission e vision', None)], 'Azienda · Mission e vision', 'Progettiamo efficienza, insieme.',
              'Crediamo nei benefici dell\'outsourcing. Per questo strutturiamo i nostri servizi intorno alla piena soddisfazione del cliente, in trasparenza verso il mercato e verso i nostri partner.',
-             'racks', ('target', 'ISO 9001:2015', 'qualità certificata'))
+             'soppalco', ('target', 'ISO 9001:2015', 'qualità certificata'))
     m += subnav('azienda', '/azienda/mission-e-vision')
     m += ('<section class="sec"><div class="wrap"><div class="mv">'
           '<div class="stm rv"><span class="k">Mission</span><blockquote>Mettere competenze tecniche, affidabilità e garanzia di efficienza al servizio dei processi logistici dei nostri clienti.</blockquote></div>'
@@ -381,7 +423,7 @@ def p_mission():
 def p_partners():
     m = hero([('Azienda', '/azienda'), ('Partners', None)], 'Azienda · Partners', 'Le realtà con cui lavoriamo',
              'Cooperative partner, associazioni ed enti di certificazione: la rete che ci permette di garantire persone, qualità e continuità del servizio.',
-             'truck', ('hand', '3 cooperative', 'e realtà partner'))
+             'riunione', ('hand', '3 cooperative', 'e realtà partner'))
     m += subnav('azienda', '/azienda/partners')
     P = [('spazio', 'Spazio Società Cooperativa', 'Cooperativa', 'Cooperativa di Prato specializzata nel facchinaggio, nel carico e scarico delle merci e nel trasporto di carichi.'),
          ('skills', 'Skills Società Cooperativa', 'Cooperativa', 'Partner di Logi83.'),
@@ -401,11 +443,11 @@ def p_partners():
     page('/azienda/partners', 'Partners', 'Cooperative partner, associazioni ed enti di certificazione di Logi83.', 'azienda', m)
 
 NEWS = [
-    ('razionalizzazione-logistica-azienda-produttiva', 'caso', 'Caso studio', 'Razionalizzazione logistica in un\'azienda produttiva: +33% di efficienza operativa', 'racks',
+    ('razionalizzazione-logistica-azienda-produttiva', 'caso', 'Caso studio', 'Razionalizzazione logistica in un\'azienda produttiva: +33% di efficienza operativa', 'corsia',
      'Segmentazione ABC-FMR del magazzino di materie prime elettriche, elettroniche e meccaniche: in 12 mesi l\'efficienza operativa è cresciuta del 33%.'),
-    ('modello-di-commessa', 'novita', 'Novità', 'Il nostro modello di commessa è pronto: sali a bordo e sfruttane i vantaggi', 'forklift',
+    ('modello-di-commessa', 'novita', 'Novità', 'Il nostro modello di commessa è pronto: sali a bordo e sfruttane i vantaggi', 'riunione',
      'Requisiti e vantaggi del modello con cui prendiamo in gestione il magazzino dei nostri clienti.'),
-    ('consulenza-logistica-redditivita', 'appro', 'Approfondimento', 'Consulenza logistica, la ricetta di Logi83 per aumentare la redditività delle aziende', 'wide',
+    ('consulenza-logistica-redditivita', 'appro', 'Approfondimento', 'Consulenza logistica, la ricetta di Logi83 per aumentare la redditività delle aziende', 'layout',
      'Come l\'analisi dei flussi e l\'organizzazione del magazzino incidono sui margini di un\'azienda.'),
 ]
 def p_news():
@@ -417,9 +459,9 @@ def p_news():
     cards = ''
     for i, (slug, cat, ct, t, im, ex) in enumerate(NEWS):
         if i == 0:
-            cards += '<a class="nc feat rv" data-cat="%s" href="/azienda/news/%s"><figure>%s<span class="ct">%s</span></figure><div><span class="kpi">+33%%</span><h3>%s</h3><p>%s</p><span class="go">Leggi il caso studio →</span></div></a>' % (cat, slug, img(im, ''), ct, E(t), ex)
+            cards += '<a class="nc feat rv" data-cat="%s" href="/azienda/news/%s"><figure>%s<span class="ct">%s</span></figure><div><span class="kpi">+33%%</span><h3>%s</h3><p>%s</p><span class="go">Leggi il caso studio →</span></div></a>' % (cat, slug, img(im, '', sizes='half'), ct, E(t), ex)
         else:
-            cards += '<a class="nc rv" style="--d:%d" data-cat="%s" href="/azienda/news/%s"><figure>%s<span class="ct">%s</span></figure><div><h3>%s</h3><p>%s</p><span class="go">Leggi →</span></div></a>' % (i, cat, slug, img(im, ''), ct, E(t), ex)
+            cards += '<a class="nc rv" style="--d:%d" data-cat="%s" href="/azienda/news/%s"><figure>%s<span class="ct">%s</span></figure><div><h3>%s</h3><p>%s</p><span class="go">Leggi →</span></div></a>' % (i, cat, slug, img(im, '', sizes='card'), ct, E(t), ex)
     m += '<section class="sec"><div class="wrap">%s<div class="nl">%s</div>%s</div></section>' % (
         chips, cards, pn('Gli articoli presenti oggi sul sito: date e testi completi vanno importati da logi83srl.it.'))
     m += ctaband('Il prossimo caso studio può essere il vostro', 'Raccontateci il vostro magazzino: partiamo da un\'analisi di fattibilità.', ('/servizi/logistica-in-outsourcing#analisi', 'Richiedi un\'analisi'))
@@ -431,7 +473,7 @@ def article(slug, body, aside, note):
     _, cat, ct, t, im, ex = n
     m = hero([('Azienda', '/azienda'), ('News', '/azienda/news'), (ct, None)], ct, E(t), ex)
     m += ('<section class="sec" style="padding-top:0"><div class="wrap"><figure class="afig rv">%s</figure><div class="art"><div class="prose rv">%s%s</div><aside class="rv" style="--d:1">%s</aside></div></div></section>') % (
-        img(im), body, ('<p>' + pn(note) + '</p>') if note else '', aside)
+        img(im, sizes='wide', lazy=False), body, ('<p>' + pn(note) + '</p>') if note else '', aside)
     others = [x for x in NEWS if x[0] != slug]
     m += '<section class="sec pan"><div class="wrap">%s<div class="lcg">%s</div></div></section>' % (
         sh2('News', 'Leggi anche'), ''.join(lcard(o[2], o[3], o[5], '/azienda/news/' + o[0], o[4], 'Leggi') for o in others))
@@ -465,13 +507,13 @@ def p_articles():
 def p_servizi():
     m = hero([('Servizi', None)], 'Servizi', 'Dal deposito al software, tutta la logistica in un solo partner',
              'Potete affidarci tutto il magazzino o una parte del lavoro. In entrambi i casi misuriamo il servizio con gli stessi indicatori.',
-             'wide', ('target', '30+ KPI', 'per ogni commessa'),
+             'soppalco', ('target', '30+ KPI', 'per ogni commessa'),
              '<a class="btn" href="/servizi/logistica-in-outsourcing#analisi">Richiedi un\'analisi</a><a class="btn ghost" href="#elenco">Tutti i servizi ↓</a>')
     m += subnav('servizi', '/servizi')
     cards = ''
     for i, (k, t, u, im, d) in enumerate(SVCS):
         cards += '<a class="bc2%s rv" style="--d:%d" href="%s">%s<span class="no">%02d</span><div><h3>%s</h3><p>%s</p><em>Scopri il servizio →</em></div></a>' % (
-            ' w' if i < 2 else '', i % 3, u, img(im, ''), i + 1, E(t), E(d))
+            ' w' if i < 2 else '', i % 3, u, img(im, '', sizes='half'), i + 1, E(t), E(d))
     m += '<section class="sec" id="elenco"><div class="wrap">%s<div class="bento">%s</div></div></section>' % (sh2('Cinque servizi', 'Scegliete da dove partire'), cards)
     m += '<section class="sec pan"><div class="wrap">%s%s</div></section>' % (
         sh2('Come lavoriamo', 'Dalla prima analisi al servizio misurato', 'Lo stesso metodo per ogni servizio: capire il vostro magazzino, progettare, partire e misurare.'),
@@ -562,7 +604,7 @@ def p_outsourcing():
            '<div class="req" style="margin-bottom:6px"><div><b>500.000 €</b><span>valore minimo annuo</span></div><div><b>2 anni</b><span>durata minima</span></div><div><b>WMS</b><span>attivo</span></div></div>'
            '<a class="lnk" href="/azienda/news/modello-di-commessa">Come funziona il modello di commessa →</a></div></div></section>'
            '<section class="sec"><div class="wrap">%s<ul class="chips rv"><li>%s Logistica di produzione</li><li>%s Logistica alimentare</li><li>%s Fashion supply chain</li></ul></div></section>') % (
-        img('truck'), sh2('Specializzazioni', 'Dove siamo più forti', 'Lavoriamo in molti settori, ma tre filiere sono la nostra specialità.'), ico('forklift'), ico('box'), ico('tag'))
+        img('riunione'), sh2('Specializzazioni', 'Dove siamo più forti', 'Lavoriamo in molti settori, ma tre filiere sono la nostra specialità.'), ico('forklift'), ico('box'), ico('tag'))
     svc_page('outsourcing', 'Esternalizzate il magazzino a chi ne gestisce più di 50 in Italia',
              'Gestiamo il vostro magazzino con persone nostre, processi condivisi e KPI concordati con voi. Facchinaggio compreso.',
              ('target', '30+ KPI', 'misurati per ogni commessa'),
@@ -582,15 +624,14 @@ def p_outsourcing():
              FAQ_B2B)
 
 def p_software():
-    mid = ('<section class="sec"><div class="wrap split"><div class="rv"><span class="eyebrow">Senza cambiare gestionale</span><p class="big">Non sostituisce ERP, WMS e gestionale HR: acquisisce i dati che producono</p></div>'
-           '<div class="rv" style="--d:1">%s</div></div></section>') % fcards([
-        ('link', 'Si collega ai vostri sistemi', 'Dialoga con l\'ERP, il WMS, il gestionale HR e l\'eventuale piattaforma e-commerce.'),
-        ('ai', 'Pianifica con l\'intelligenza artificiale', 'Dai dati raccolti costruisce il piano delle persone e delle attività.'),
-        ('people', 'Un piano unico', 'Persone e attività nello stesso quadro, per chi organizza il magazzino.'),
-        ('shield', 'Nessuna migrazione', 'I vostri sistemi restano quelli di oggi.')], cols=2)
+    mid = ('<section class="sec"><div class="wrap it"><figure class="rv sw">%s</figure><div class="rv" style="--d:1"><span class="eyebrow">Senza cambiare gestionale</span>'
+           '<h2 class="h2">Non sostituisce ERP, WMS e gestionale HR: acquisisce i dati che producono</h2>'
+           '<ul class="ticks2"><li>Si collega a ERP, WMS, gestionale HR ed e-commerce</li><li>Pianifica persone e attività con l\'intelligenza artificiale</li>'
+           '<li>Un piano unico per chi organizza il magazzino</li><li>Nessuna migrazione: i vostri sistemi restano quelli di oggi</li></ul></div></div></section>') % (
+        '<div class="vis">%s</div>' % swdiagram())
     svc_page('software', 'Software AI per pianificare persone e attività in magazzino',
              'Il nostro software legge i dati di ERP, WMS, gestionale HR ed e-commerce e pianifica persone e attività, senza sostituire i sistemi che usate già.',
-             None,
+             ('ai', 'Un solo piano', 'per persone e attività'),
              ('Dai dati dei sistemi al piano di lavoro', 'Un livello di pianificazione sopra i gestionali che avete già.', [
                  ('warehouse', 'Dati dal WMS', 'Il lavoro di magazzino da pianificare.'),
                  ('doc', 'Dati dall\'ERP', 'Le informazioni del gestionale aziendale.'),
@@ -606,13 +647,12 @@ def p_software():
                   side=['Verifichiamo i sistemi che usate.', 'Fissiamo la demo con il vostro referente.', 'Valutiamo insieme il collegamento.'], cta='Richiedi una demo'),
              [('Devo cambiare il mio WMS o il mio ERP?', 'No: il software dialoga con i sistemi che avete già e ne acquisisce i dati, senza sostituirli.'),
               ('Con quali sistemi funziona?', 'Con ERP, WMS, gestionale HR e piattaforme e-commerce. Indicateci i vostri nel modulo: verifichiamo con voi il collegamento.')],
-             extra_note='Nome del prodotto, schermate e funzioni vanno forniti da Logi83: qui il software è descritto senza nome.',
-             visual='<div class="vis">%s</div>' % swdiagram())
+             extra_note='Nome del prodotto, schermate e funzioni vanno forniti da Logi83: qui il software è descritto senza nome.')
 
 def p_ecommerce():
     mid = ('<section class="sec"><div class="wrap it rev"><figure class="rv">%s</figure><div class="rv" style="--d:1"><span class="eyebrow">Per i brand che vendono online</span><h2 class="h2">Voi pensate a vendere, al resto pensiamo noi</h2>'
            '<p class="intro">Dallo stoccaggio al pacco pronto per il corriere, collegati al vostro shop.</p><ul class="ticks2"><li>Stoccaggio, picking e imballo</li><li>Confezioni personalizzate con il vostro marchio</li><li>Gestione dei resi, se vi serve</li></ul>%s</div></div></section>') % (
-        img('picking'), pn('Piattaforme supportate, tempi di evasione e corrieri vanno confermati con Logi83.'))
+        img('tablet'), pn('Piattaforme supportate, tempi di evasione e corrieri vanno confermati con Logi83.'))
     svc_page('ecommerce', 'Logistica per e-commerce: gestiamo, personalizziamo e spediamo i vostri ordini',
              'Dallo stoccaggio al pacco pronto per il corriere, collegati al vostro shop. Voi pensate a vendere.',
              ('cart', 'Ordini', 'preparati e spediti ogni giorno'),
@@ -635,7 +675,7 @@ def p_ecommerce():
 def p_lab():
     m = hero([('LogisticLab', None)], 'LogisticLab', 'LogisticLab, il nostro progetto per la formazione e la sicurezza',
              'Persone formate sono la base di un magazzino efficiente e sicuro. Con LogisticLab formiamo magazzinieri e addetti alla logistica su sicurezza, mezzi e procedure.',
-             'forklift', ('cap', '600', 'persone da formare e aggiornare'),
+             'formazione', ('cap', '600', 'persone da formare e aggiornare'),
              '<a class="btn" href="/logistic-lab/corsi">Scopri i corsi</a><a class="btn ghost" href="/logistic-lab/corsi#richiesta">Richiedi informazioni</a>')
     m += subnav('lab', '/logistic-lab')
     m += '<section class="sec"><div class="wrap">%s%s</div></section>' % (
@@ -644,7 +684,7 @@ def p_lab():
                 ('forklift', 'Competenze', 'Mezzi, procedure e strumenti di lavoro: quello che serve per ogni ruolo e per ogni commessa.'),
                 ('people', 'Consapevolezza', 'Informazione e sensibilizzazione di tutti i lavoratori sul ruolo che ognuno svolge.')]))
     m += ('<section class="sec pan"><div class="wrap it"><figure class="rv">%s</figure><div class="rv" style="--d:1"><span class="eyebrow">I corsi</span><h2 class="h2">Corsi per magazzinieri e addetti alla logistica di magazzino</h2>'
-          '<p class="intro">Percorsi pratici, in aula e in magazzino: sicurezza, carrelli elevatori, picking, ricevimento e spedizione, coordinamento.</p><a class="btn" style="margin-top:22px" href="/logistic-lab/corsi">Vedi i corsi</a></div></div></section>') % img('people')
+          '<p class="intro">Percorsi pratici, in aula e in magazzino: sicurezza, carrelli elevatori, picking, ricevimento e spedizione, coordinamento.</p><a class="btn" style="margin-top:22px" href="/logistic-lab/corsi">Vedi i corsi</a></div></div></section>') % img('coordinamento')
     m += ctaband('Volete formare il vostro personale?', 'Raccontateci quante persone e su quali temi: vi proponiamo il percorso.', ('/logistic-lab/corsi#richiesta', 'Richiedi informazioni'), ('/contatti/lavora-con-noi', 'Lavora con noi'))
     m += '<section class="sec tight"><div class="wrap">%s</div></section>' % pn('Da confermare con Logi83: a chi sono aperti i corsi (personale interno, aziende clienti, candidati) e con quali attestati.')
     page('/logistic-lab', 'LogisticLab', 'LogisticLab, il progetto di Logi83 per la formazione e la sicurezza di chi lavora in magazzino.', 'lab', m)
@@ -652,7 +692,7 @@ def p_lab():
 def p_corsi():
     m = hero([('LogisticLab', '/logistic-lab'), ('Corsi', None)], 'LogisticLab · Corsi', 'Corsi per magazzinieri e addetti alla logistica di magazzino',
              'Percorsi pratici per lavorare in magazzino in sicurezza: dalla movimentazione delle merci all\'uso dei mezzi, fino alle procedure di picking e spedizione.',
-             'people', ('cap', '5 percorsi', 'in aula e in magazzino'),
+             'coordinamento', ('cap', '5 percorsi', 'in aula e in magazzino'),
              '<a class="btn" href="#richiesta">Richiedi informazioni</a><a class="btn ghost" href="#catalogo">Il catalogo ↓</a>')
     m += subnav('lab', '/logistic-lab/corsi')
     C = [('shield', 'Per tutti', 'Sicurezza in magazzino', 'Le basi per lavorare in sicurezza, dal primo giorno.', ['Rischi tipici del magazzino', 'Dispositivi di protezione individuale', 'Movimentazione manuale dei carichi', 'Segnaletica, percorsi ed emergenze']),
@@ -684,14 +724,15 @@ def contact_cards():
 
 def p_contatti():
     m = hero([('Contatti', None)], 'Contatti', 'Parliamo del vostro magazzino',
-             'Chiamateci, scriveteci o compilate il modulo: vi mettiamo in contatto con la persona giusta.')
+             'Chiamateci, scriveteci o compilate il modulo: vi mettiamo in contatto con la persona giusta.',
+             'tablet', ('pin', 'Prato', 'Viale Montegrappa 306'))
     m += subnav('contatti', '/contatti')
     m += '<section class="sec"><div class="wrap">%s</div></section>' % contact_cards()
     m += formsec('contatto', 'contatti', 'Modulo di contatto', 'Scriveteci', 'Scegliete l\'argomento: il messaggio arriva direttamente a chi se ne occupa.',
                  ['Il messaggio arriva a chi segue l\'argomento scelto.', 'Vi rispondiamo per email o per telefono.', 'Se serve, fissiamo un incontro.'])
     m += '<section class="sec"><div class="wrap lcg">%s%s</div></section>' % (
-        lcard('Dove siamo', '15 sedi tra Tirreno e Adriatico', 'La sede è a Prato. Magazzini e commesse in Toscana, Liguria, Emilia-Romagna, Lombardia, Veneto e Marche.', '/contatti/dove-siamo', 'truck'),
-        lcard('Lavora con noi', 'Cerchiamo persone per il magazzino', 'Magazzinieri, carrellisti e addetti al picking nelle nostre sedi. Candidarsi richiede due minuti.', '/contatti/lavora-con-noi', 'people'))
+        lcard('Dove siamo', '15 sedi tra Tirreno e Adriatico', 'La sede è a Prato. Magazzini e commesse in Toscana, Liguria, Emilia-Romagna, Lombardia, Veneto e Marche.', '/contatti/dove-siamo', 'polo'),
+        lcard('Lavora con noi', 'Cerchiamo persone per il magazzino', 'Magazzinieri, carrellisti e addetti al picking nelle nostre sedi. Candidarsi richiede due minuti.', '/contatti/lavora-con-noi', 'benvenuto'))
     page('/contatti', 'Contatti', 'Telefono, email, PEC e sede di Logi83, con il modulo di contatto.', 'contatti', m)
 
 def p_dove():
@@ -719,7 +760,7 @@ def p_dove():
 def p_lavora():
     m = hero([('Contatti', '/contatti'), ('Lavora con noi', None)], 'Contatti · Lavora con noi', 'Lavora in magazzino con Logi83',
              'Cerchiamo magazzinieri, carrellisti e addetti al picking nelle nostre sedi. Candidarsi richiede due minuti.',
-             'people', ('people', '600', 'colleghi in 15 sedi'),
+             'benvenuto', ('people', '600', 'colleghi in 15 sedi'),
              '<a class="btn" href="#candidatura">Candidati ora</a><a class="btn ghost" href="#ruoli">I ruoli ↓</a>')
     m += subnav('contatti', '/contatti/lavora-con-noi')
     m += '<section class="sec"><div class="wrap">%s%s</div></section>' % (
@@ -740,25 +781,25 @@ def p_lavora():
 
 # ------------------------------------------------------------------ campaign landing pages (minimal header, one goal)
 LP = {
-    'outsourcing': dict(src='Traffico da Google Ads, ricerche «logistica in outsourcing» e «esternalizzare magazzino».', img='wide', form='commessa',
+    'outsourcing': dict(src='Traffico da Google Ads, ricerche «logistica in outsourcing» e «esternalizzare magazzino».', img='riunione', form='commessa',
         h1='Esternalizzate il magazzino a chi ne gestisce più di 50 in Italia', sub='Analisi di fattibilità gratuita: guardiamo volumi, spazi e processi e vi diciamo se e quanto conviene esternalizzare.',
         ticks=['600 persone e 450 mezzi al lavoro ogni giorno', 'Servizio misurato su oltre 30 KPI di magazzino', 'Certificazione UNI EN ISO 9001:2015'], cta='Richiedi l\'analisi',
         why=[('Costi chiari', 'Una commessa con KPI concordati e report periodici: sapete quanto costa ogni attività.'), ('Persone formate', 'Personale dedicato alla vostra commessa, formato su sicurezza e processi.'), ('Un solo referente', 'Magazzino, facchinaggio e trasporti con un unico interlocutore.')],
         steps=[('Analisi', 'Raccogliamo volumi, flussi e costi attuali del vostro magazzino.'), ('Progetto', 'Disegniamo organizzazione, organico e KPI della commessa.'), ('Avvio', 'Partiamo con un piano di subentro e report periodici.')], faq=FAQ_B2B),
-    'food-beverage': dict(src='Traffico da LinkedIn Ads, direttori supply chain e operations del Food & Beverage.', img='racks', form='commessa', preset={'settore': 'Food & Beverage'},
+    'food-beverage': dict(src='Traffico da LinkedIn Ads, direttori supply chain e operations del Food & Beverage.', img='corsia', form='commessa', preset={'settore': 'Food & Beverage'},
         h1='Logistica alimentare in outsourcing, dal ricevimento alla spedizione', sub='Deposito, picking e preparazione ordini per aziende Food & Beverage, con persone formate e un servizio misurato su oltre 30 KPI.',
         ticks=['Gestione per lotto e scadenza nel vostro WMS', 'Organico flessibile per picchi stagionali e promozioni', 'Report periodici sui KPI concordati'], cta='Richiedi l\'analisi per il Food',
         why=[('Lotti e scadenze', 'Prelievo guidato dal WMS per rispettare le scadenze e tracciare i lotti.'), ('Picchi gestiti', 'Più persone nelle settimane di promozione, senza assumere.'), ('Ordini precisi', 'Controlli in uscita e indicatori di precisione condivisi.')],
         steps=[('Analisi', 'Studiamo referenze, stagionalità e flussi in entrata e uscita.'), ('Progetto', 'Definiamo ubicazioni, organico per periodo e KPI.'), ('Avvio', 'Subentro graduale e report periodici.')], faq=FAQ_B2B,
         note='Contenuti di esempio per il settore: vanno validati con Logi83 (lotti, scadenze, eventuali requisiti igienico-sanitari).'),
-    'ecommerce': dict(src='Traffico da Google Ads e Meta, brand che vendono online.', img='picking', form='ecommerce',
+    'ecommerce': dict(src='Traffico da Google Ads e Meta, brand che vendono online.', img='imballo', form='ecommerce',
         h1='Logistica per e-commerce: gestiamo, personalizziamo e spediamo i vostri ordini', sub='Dallo stoccaggio al pacco pronto per il corriere, collegati al vostro shop. Voi pensate a vendere.',
         ticks=['Stoccaggio, picking e imballo', 'Confezioni personalizzate con il vostro marchio', 'Gestione dei resi, se vi serve'], cta='Chiedi un preventivo',
         why=[('Collegati al vostro shop', 'Gli ordini arrivano in automatico dalla piattaforma e-commerce.'), ('Pacchi che vi somigliano', 'Imballi e confezioni personalizzate per i vostri clienti.'), ('Resi sotto controllo', 'Gestione dei resi e rimessa a stock.')],
         steps=[('Integrazione', 'Colleghiamo lo shop e importiamo il catalogo.'), ('Stoccaggio', 'Riceviamo e ubichiamo la merce.'), ('Evasione', 'Prepariamo e spediamo gli ordini ogni giorno.')],
         faq=[('Con quali piattaforme lavorate?', 'Indicateci la vostra nel modulo: verifichiamo con voi il collegamento con lo shop e con il vostro gestionale.'), ('Gestite anche i resi?', 'Sì, se vi serve: segnatelo tra i servizi nel modulo.')],
         note='Piattaforme supportate, tempi di evasione e corrieri vanno confermati con Logi83.'),
-    'lavora-con-noi': dict(src='Traffico da Indeed e Meta, candidature per il magazzino.', img='forklift', form='lavoro',
+    'lavora-con-noi': dict(src='Traffico da Indeed e Meta, candidature per il magazzino.', img='benvenuto', form='lavoro',
         h1='Lavora in magazzino con Logi83', sub='Cerchiamo magazzinieri, carrellisti e addetti al picking. Candidarsi richiede due minuti.',
         ticks=['Formazione su sicurezza e procedure', 'Sedi in Toscana, Veneto, Lombardia e non solo', 'Turni da scegliere in base alla vostra disponibilità'], cta='Candidati ora',
         why=[('Un gruppo solido', '600 persone al lavoro in oltre 50 magazzini.'), ('Formazione', 'Corsi su sicurezza e procedure prima di iniziare.'), ('Vicino a casa', 'Scegliete la sede più comoda per voi.')],
@@ -774,14 +815,14 @@ def p_landing(k):
     proof = ('<div class="strip"><div class="n2"><b>600</b><span>Risorse impiegate</span></div><div class="n2"><b>450</b><span>Mezzi</span></div><div class="n2"><b>50+</b><span>Magazzini gestiti</span></div>'
              '<div class="n2"><b>30+</b><span>KPI di magazzino</span></div>%s</div>') % logostrip()
     m = ('<section class="wrap lph"><div><h1>%s</h1><p class="sub">%s</p><ul class="ticks">%s</ul><a class="btn" href="#lpform">%s</a>%s</div>'
-         '<figure class="lp3d" style="margin:0">%s<figcaption class="cap">Rendering</figcaption></figure></section>'
+         '<figure class="lp3d" style="margin:0">%s</figure></section>'
          '<section class="band fsec" id="lpform"><div class="wrap fgrid"><form class="form" data-form="%s" data-src="campagna-%s"%s novalidate aria-label="%s"></form>'
          '<div class="side"><div class="box"><h3>Cosa succede dopo</h3><ol>%s</ol></div><div class="box"><h3>Preferite parlarne?</h3><p><a href="%s">%s</a><br>%s</p></div></div></div></section>'
          '<section class="wrap" style="padding-block:28px">%s</section>'
          '<section class="wrap band" style="padding-top:24px"><h2 class="h2">%s</h2><div class="why">%s</div><h2 class="h2" style="margin-top:64px">Come funziona</h2><div class="hsteps">%s</div></section>'
          '<section class="wrap" style="padding-bottom:72px"><h2 class="h2" style="margin-bottom:12px">Domande frequenti</h2><div class="faq">%s</div><div class="ctas" style="margin-top:28px"><a class="btn" href="#lpform">%s</a></div></section>') % (
         E(L['h1']), E(L['sub']), ''.join('<li>%s</li>' % E(t) for t in L['ticks']), E(L['cta']), ('<br>' + pn(E(L['note']))) if L.get('note') else '',
-        img(L['img'], lazy=False), L['form'], k, pr, E(L['cta']), ''.join('<li>%s</li>' % s for s in side), TELH, TEL, MAIL, proof,
+        img(L['img'], lazy=False, sizes='half'), L['form'], k, pr, E(L['cta']), ''.join('<li>%s</li>' % s for s in side), TELH, TEL, MAIL, proof,
         'Perché lavorare con noi' if job else 'Perché Logi83', ''.join('<div><h3>%s</h3><p>%s</p></div>' % (E(a), E(b)) for a, b in L['why']),
         ''.join('<div><b>%s</b><p>%s</p></div>' % (E(a), E(b)) for a, b in L['steps']), ''.join('<details><summary>%s</summary><p>%s</p></details>' % (E(q), a) for q, a in L['faq']), E(L['cta']))
     hd = '<header class="hd min"><div class="wrap hdw"><a class="logo" href="/" aria-label="Logi83">%s<b>LOGI83</b></a><a class="htel" style="display:inline-flex" href="%s">%s%s</a></div></header>' % (MARK, TELH, ico('phone'), TEL)
@@ -835,9 +876,8 @@ def home(single, base_css):
     assert 'data:image/webp' not in s
     # script: shared behaviour moved to site.js, landing engine and router to real pages
     s, n = re.subn(r"const LOGOS=\{[^\n]*?\};\n", '', s, count=1); assert n == 1
-    s = rep(s, 'const ALT=', 'const ALT=Object.assign({software:%s},' % json.dumps(ALT['software'], ensure_ascii=False))
-    s, n = re.subn(r"(const ALT=Object\.assign\(\{software:[^}]*\},)(\{.*?\});", r"\1\2);", s, count=1, flags=re.S); assert n == 1
-    svc = 'const SVC=' + json.dumps([[im, t, d, u, 'Scopri il servizio'] for k, t, u, im, d in SVCS], ensure_ascii=False) + ';\n'
+    s, n = re.subn(r"const ALT=\{[^\n]*?\};\n", '', s, count=1); assert n == 1   # alt texts now travel with each photo
+    svc = 'const SVC=' + json.dumps([[im, t, d, u, 'Scopri il servizio', pic(im, 'half'), pic(im, 'thumb', alt='', cls='thumb')] for k, t, u, im, d in SVCS], ensure_ascii=False) + ';\n'
     s, n = re.subn(r"const SVC=\[.*?\]\];\n", lambda m: svc, s, count=1, flags=re.S); assert n == 1
     s = rep(s, "'#lp-food']", "'/campagne/food-beverage']").replace("'#lp-ecommerce']", "'/servizi/logistica-per-ecommerce']")
     s, n = re.subn(r"\{const AR=\[.*?o\.observe\(el\)\}\}\n", '', s, count=1, flags=re.S); assert n == 1
@@ -848,6 +888,17 @@ def home(single, base_css):
                    s, count=1, flags=re.S); assert n == 1
     s, n = re.subn(r"\n/\* ---------- landing pages ---------- \*/\n.*?addEventListener\('hashchange',route\);route\(\);\n",
                    "\n/* the home page is the only page with the 3D scene */\nconst cur='home';sceneHome();\n", s, count=1, flags=re.S); assert n == 1
+    # photos: brief, services (main picture and mobile thumbnails), the three entry cards
+    s, n = re.subn(r'<figure class="bimg"><img src="img/wide\.webp"[^>]*><figcaption class="cap">[^<]*</figcaption></figure>',
+                   lambda m: '<figure class="bimg">%s</figure>' % pic('polo', 'wide'), s, count=1); assert n == 1
+    s = rep(s, "SVC.map((v,i)=>`<img src=\"img/${v[0]}.webp\" width=\"1200\" height=\"900\" alt=\"${esc(ALT[v[0]])}\" loading=\"lazy\" decoding=\"async\"${i?'':' class=\"on\"'}>`).join('')+'<figcaption class=\"cap\">Rendering</figcaption>';",
+            "SVC.map((v,i)=>i?v[5]:v[5].replace('<img ','<img class=\"on\" ')).join('');")
+    s = rep(s, '<img class="thumb" src="img/${v[0]}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">', '${v[6]}')
+    for old, k in (('forklift', 'riunione'), ('picking', 'imballo'), ('people', 'benvenuto')):
+        s = rep(s, '<img src="img/%s.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">' % old, pic(k, 'card', alt=''))
+    s = rep(s, '<span class="pn">Le immagini sono rendering 3D di un magazzino tipo. Nel sito vero vanno affiancate da foto delle sedi Logi83.</span>',
+            '<span class="pn">Foto da validare con Logi83 prima della pubblicazione.</span>')
+    assert 'img/wide.webp' not in s and 'Rendering</figcaption>' not in s
     s = rep(s, '</script>\n</body>', '</script>\n' + scripts() + '\n</body>')
     for bad in ('renderLP', 'r-lp', 'FORMS', "$('#menu')", 'mtog'):
         assert bad not in s, bad
@@ -872,8 +923,7 @@ def main():
     for k in LOGOS:
         open(OUT + 'img/loghi/%s.webp' % k, 'wb').write(base64.b64decode(L[k].split(',', 1)[1]))
     open(OUT + 'img/favicon.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 153 386 380"><path fill="#0f7dc2" d="M265 153 289 195 173 397H220L196 440H100Z"/><path fill="#0f7dc2" d="M321 245 345 287 229 489H461L486 532H156Z"/></svg>')
-    if os.path.exists(SP + 'software.webp'):
-        shutil.copyfile(SP + 'software.webp', OUT + 'img/software.webp')
+    make_photos()
     home(single, base_css)
     p_azienda(); p_chi_siamo(); p_mission(); p_partners(); p_news(); p_articles()
     p_servizi(); p_deposito(); p_consulenza(); p_outsourcing(); p_software(); p_ecommerce()
@@ -881,6 +931,12 @@ def main():
     for k in LP: p_landing(k)
     p_404()
     json.dump(PAGES, open(SP + 'pages.json', 'w'), indent=1)
+    used = ''.join(open(OUT + p, encoding='utf-8').read() for p in list(PAGES.values()) + ['404.html'])
+    for f in sorted(os.listdir(OUT + 'img')):
+        if f.endswith('.webp') and 'img/' + f not in used:
+            os.remove(OUT + 'img/' + f); print('removed unused img/' + f)
+    for f in sorted(os.listdir(OUT + 'img/foto')):
+        assert '/img/foto/' + f in used, 'unused photo variant ' + f
     print(len(PAGES), 'pages;', 'css %d KB, site.js %d KB, forms.js %d KB' % (len(css) // 1024, len(js) // 1024, len(fjs) // 1024))
 
 if __name__ == '__main__':
