@@ -198,35 +198,33 @@ def proto(src=''):
 SPEC = ('<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/"}},'
         '{"not":{"href_matches":"/?*"}},{"not":{"href_matches":"/questionario*"}}]},"eagerness":"moderate"}]}</script>')
 # home 3D story on phones and portrait screens: the phase cards go to a dock in the lower third (inserted by home())
-DOCKJS = r'''/* phones and portrait screens: the four phase cards leave the scene and sit in a dock in the lower third.
-   They move at their own pace, holding while the scene plays a phase and sliding to the next one at its turn,
-   and the camera frames the pallet in the free area above the dock (DOCK, read by frameCam) */
-{const story=$('#story'),P=[...story.querySelectorAll('.step:not(.hero)')].map(st=>[st,st.querySelector('.card')]).filter(x=>x[1]);
- let dock=null,trk=null,bars=[],on=false,raf=0,rt=0;
- const sm=x=>x*x*(3-2*x),cl=x=>Math.min(1,Math.max(0,x));
- function build(){dock=document.createElement('div');dock.className='dock';
-  dock.innerHTML='<div class="dkp" aria-hidden="true">'+P.map(()=>'<i></i>').join('')+'</div><div class="dkv"><div class="dkt"></div></div>';
-  trk=dock.querySelector('.dkt');bars=[...dock.querySelectorAll('.dkp i')];
-  /* keyboard: a focused link in a card that is not on show brings its phase on screen */
-  dock.addEventListener('focusin',e=>{const i=P.findIndex(x=>x[1].contains(e.target));if(i<0)return;scrollTo(0,story.offsetTop+(story.offsetHeight-innerHeight)*(.2+.2*i))});
-  story.append(dock)}
- function measure(){story.style.removeProperty('--dock');const m=Math.max(...P.map(x=>x[1].offsetHeight));
-  DOCK=Math.round(Math.min(innerHeight*.4,Math.max(180,m)));story.style.setProperty('--dock',DOCK+'px');rendered=false}
- function upd(){if(!on)return;const[u]=storyS(),f=(u-.1)/.2,n=P.length;let e=0;
-  for(let j=1;j<n;j++)e+=sm(cl((f-j+.1)/.2));
-  trk.style.transform='translateY('+(-e*DOCK).toFixed(1)+'px)';
-  P.forEach((x,i)=>{x[1].style.opacity=cl(1-Math.abs(e-i)*1.4).toFixed(3)});
-  bars.forEach((b,i)=>b.style.setProperty('--p',cl(i<n-1?f-i:(f-i)/1.5).toFixed(3)));
-  dock.classList.toggle('on',u>=.07);
-  document.documentElement.classList.toggle('dockon',u>=.07&&story.getBoundingClientRect().bottom>innerHeight*.5)}
- function mode(){const p=PORT();
+DOCKJS = r'''/* phones and portrait screens: the phase cards do not cross the scene. A compact caption at the bottom
+   (phase number, name, title and a progress bar) changes only when the phase changes; the cards stay in the page
+   for screen readers. The camera frames the pallet in the free area above the caption (DOCK, read by frameCam) */
+{const story=$('#story'),P=[...story.querySelectorAll('.step:not(.hero)')].map(st=>st.querySelector('.card')).filter(Boolean);
+ const D=P.map(c=>({k:(c.querySelector('.kicker')||{}).textContent||'',t:(c.querySelector('h2')||{}).textContent||''}));
+ let cap=null,bars=[],on=false,raf=0,rt=0,cur=-1,vis=null,lastW=0;const fill=P.map(()=>-1);
+ const cl=x=>Math.min(1,Math.max(0,x));
+ function build(){cap=document.createElement('div');cap.className='cap';cap.setAttribute('aria-hidden','true');
+  cap.innerHTML='<div class="capb">'+P.map(()=>'<i><b></b></i>').join('')+'</div><div class="capx"><span class="capn"></span><span class="capk"></span><span class="capt"></span></div>';
+  bars=[...cap.querySelectorAll('.capb b')];story.append(cap)}
+ function measure(){if(!cap)return;const h=cap.offsetHeight;story.style.setProperty('--caph',h+'px');DOCK=Math.round(h+28);rendered=false}
+ function show(i){if(i===cur)return;cur=i;const x=cap.querySelector('.capx');
+  x.querySelector('.capn').textContent=(i+1)+'/'+P.length;x.querySelector('.capk').textContent=D[i].k;x.querySelector('.capt').textContent=D[i].t;
+  x.classList.remove('sw');void x.offsetWidth;x.classList.add('sw')}
+ function upd(){if(!on)return;const r=story.getBoundingClientRect(),tot=r.height-innerHeight,u=cl(-r.top/Math.max(1,tot)),f=(u-.1)/.2,n=P.length;
+  show(Math.max(0,Math.min(n-1,Math.floor(f))));
+  bars.forEach((b,i)=>{const v=Math.round(cl(i<n-1?f-i:(f-i)/1.5)*100)/100;if(v!==fill[i]){fill[i]=v;b.style.transform='scaleX('+v+')'}});
+  const o=u>=.07&&r.bottom>innerHeight*.5;if(o!==vis){vis=o;cap.classList.toggle('on',o);document.documentElement.classList.toggle('dockon',o)}}
+ function mode(){const p=PORT();lastW=innerWidth;
   if(p!==on){on=p;
-   if(on){if(!dock)build();P.forEach(x=>trk.append(x[1]));story.classList.add('docked')}
-   else{P.forEach(x=>{x[0].append(x[1]);x[1].style.opacity=''});document.documentElement.classList.remove('dockon');story.classList.remove('docked');story.style.removeProperty('--dock');DOCK=0;rendered=false}}
-  if(on)measure();upd()}
+   if(on){if(!cap)build();story.classList.add('docked');cur=-1;vis=null;fill.fill(-1)}
+   else{story.classList.remove('docked');if(cap)cap.classList.remove('on');document.documentElement.classList.remove('dockon');DOCK=0;rendered=false}}
+  if(on){upd();measure()}}
  addEventListener('scroll',()=>{if(on&&!raf)raf=requestAnimationFrame(()=>{raf=0;upd()})},{passive:true});
- addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(mode,120)});
- if(document.fonts)document.fonts.ready.then(()=>{if(on){measure();upd()}});
+ /* only a real change of width (rotation) matters: the toolbars of mobile browsers change the height while scrolling */
+ addEventListener('resize',()=>{if(innerWidth===lastW)return;clearTimeout(rt);rt=setTimeout(mode,120)});
+ if(document.fonts)document.fonts.ready.then(()=>{if(on)measure()});
  mode()}
 '''
 

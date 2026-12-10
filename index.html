@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=268f870f">
+<link rel="stylesheet" href="/assets/site.css?v=bb8602f0">
 <script>(function(){var m={'lp-outsourcing':'/campagne/outsourcing','lp-food':'/campagne/food-beverage','lp-ecommerce':'/campagne/ecommerce','lp-lavora':'/campagne/lavora-con-noi'},h=location.hash.slice(1);if(m[h])location.replace(m[h]);document.documentElement.classList.add('js')})()</script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/"}},{"not":{"href_matches":"/?*"}},{"not":{"href_matches":"/questionario*"}}]},"eagerness":"moderate"}]}</script>
 </head>
@@ -182,7 +182,10 @@ async function getBin(){const b=await dl(GZ?'3d/scene.bgz':'3d/scene.bin','Caric
  return GZ?await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():await b.arrayBuffer()}
 
 /* quality tiers: pixel ratio (sharpness on 4K and retina screens) and the hero's shadow map */
-function mkTiers(){const top=Math.min(devicePixelRatio||1,2),out=[];for(const d of[top,1.75,1.5,1.25,1,.8])if(d<=top+1e-3&&!out.some(t=>Math.abs(t.dpr-d)<.05))out.push({dpr:d,sh:d>=1.25?2048:1024});return out}
+/* phones: at most 1.5x pixel ratio and a 1024 shadow map; the difference is hard to see on a small screen and it halves the pixels */
+const PHONE=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<=900;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function mkTiers(){const top=Math.min(devicePixelRatio||1,PHONE?1.5:2),out=[];for(const d of[top,1.75,1.5,1.25,1,.8])if(d<=top+1e-3&&!out.some(t=>Math.abs(t.dpr-d)<.05))out.push({dpr:d,sh:d>=1.25&&!PHONE?2048:1024});return out}
 function applyTier(i){SC.tier=i;const t=SC.tiers[i],sun=W3.sun;R.setPixelRatio(t.dpr);size();
  if(sun.shadow.mapSize.x!==t.sh){sun.shadow.mapSize.set(t.sh,t.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
 function size(){if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);frameCam(lastU<0?0:lastU)}
@@ -221,7 +224,8 @@ async function boot(){if(SC.state!=='idle')return;SC.state='boot';prog(.02,'Veri
   const [buf,lms,txs]=await Promise.all([bP,lP,xP]);
   await Promise.race([document.fonts?document.fonts.ready:0,sleep(2500)]);
   prog(.68,'Preparazione della scena');
-  R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!QS.has('gpu')});
+  /* Safari on iOS drops a WebGL frame it has already shown when its toolbars slide in or out; keeping the buffer avoids a blank scene */
+  R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:IOS,failIfMajorPerformanceCaveat:!QS.has('gpu')});
   R.domElement.setAttribute('aria-hidden','true');stage.prepend(R.domElement);
   R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(SC.state!=='still')still('context-lost')});
   SC.tiers=mkTiers();R.setPixelRatio(SC.tiers[0].dpr);
@@ -575,6 +579,8 @@ function loop(now){requestAnimationFrame(loop);const gap=now-last;last=now;
  if(v.z<1&&v.x>-.95&&v.x<.95&&v.y>-.9&&y>(MOB?92:80)&&sn>.02&&sn<.974){tag.style.opacity=1;tag.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}else tag.style.opacity=0}
 function sceneHome(){snapNext=true;rendered=false;if(SC.state==='idle'){pShown=0;prog(0);splash(true);boot()}else if(SC.state==='still')still(SC.why)}
 new ResizeObserver(()=>{rendered=false;if(SC.state==='still')still(SC.why);else size()}).observe(stage);
+/* the browser's own toolbars change the viewport without resizing the stage: draw again anyway */
+const redraw=()=>{rendered=false};addEventListener('resize',redraw);if(window.visualViewport){visualViewport.addEventListener('resize',redraw);visualViewport.addEventListener('scroll',redraw)}
 if(/^#lp-/.test(location.hash))splash(false);else document.documentElement.classList.add('loading');
 setTimeout(()=>{if(SC.state==='boot'){console.warn('scene: timeout');still('timeout')}},90000);
 requestAnimationFrame(loop);
@@ -587,35 +593,33 @@ $('#svl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  $('#svimg').querySelectorAll('img').forEach((im,i)=>im.classList.toggle('on',i===ix))});
 const SEC=[['Food & Beverage','Lotti, scadenze e picchi stagionali','/campagne/food-beverage'],['Abbigliamento e fashion','Collezioni, resi e capi appesi',''],['Arredamento','Colli voluminosi e consegne',''],['Cosmetica','Tante referenze, confezioni curate',''],['E-commerce','Ordini singoli, spedizioni rapide','/servizi/logistica-per-ecommerce'],['Logistica di produzione','Materie prime e rifornimento delle linee','']];
 $('#sxl').innerHTML=SEC.map(v=>`<li>${v[2]?`<a href="${v[2]}">`:'<div>'}<b>${esc(v[0])}</b><span>${esc(v[1])}</span>${v[2]?'<em>Pagina dedicata →</em></a>':'</div>'}</li>`).join('');
-/* phones and portrait screens: the four phase cards leave the scene and sit in a dock in the lower third.
-   They move at their own pace, holding while the scene plays a phase and sliding to the next one at its turn,
-   and the camera frames the pallet in the free area above the dock (DOCK, read by frameCam) */
-{const story=$('#story'),P=[...story.querySelectorAll('.step:not(.hero)')].map(st=>[st,st.querySelector('.card')]).filter(x=>x[1]);
- let dock=null,trk=null,bars=[],on=false,raf=0,rt=0;
- const sm=x=>x*x*(3-2*x),cl=x=>Math.min(1,Math.max(0,x));
- function build(){dock=document.createElement('div');dock.className='dock';
-  dock.innerHTML='<div class="dkp" aria-hidden="true">'+P.map(()=>'<i></i>').join('')+'</div><div class="dkv"><div class="dkt"></div></div>';
-  trk=dock.querySelector('.dkt');bars=[...dock.querySelectorAll('.dkp i')];
-  /* keyboard: a focused link in a card that is not on show brings its phase on screen */
-  dock.addEventListener('focusin',e=>{const i=P.findIndex(x=>x[1].contains(e.target));if(i<0)return;scrollTo(0,story.offsetTop+(story.offsetHeight-innerHeight)*(.2+.2*i))});
-  story.append(dock)}
- function measure(){story.style.removeProperty('--dock');const m=Math.max(...P.map(x=>x[1].offsetHeight));
-  DOCK=Math.round(Math.min(innerHeight*.4,Math.max(180,m)));story.style.setProperty('--dock',DOCK+'px');rendered=false}
- function upd(){if(!on)return;const[u]=storyS(),f=(u-.1)/.2,n=P.length;let e=0;
-  for(let j=1;j<n;j++)e+=sm(cl((f-j+.1)/.2));
-  trk.style.transform='translateY('+(-e*DOCK).toFixed(1)+'px)';
-  P.forEach((x,i)=>{x[1].style.opacity=cl(1-Math.abs(e-i)*1.4).toFixed(3)});
-  bars.forEach((b,i)=>b.style.setProperty('--p',cl(i<n-1?f-i:(f-i)/1.5).toFixed(3)));
-  dock.classList.toggle('on',u>=.07);
-  document.documentElement.classList.toggle('dockon',u>=.07&&story.getBoundingClientRect().bottom>innerHeight*.5)}
- function mode(){const p=PORT();
+/* phones and portrait screens: the phase cards do not cross the scene. A compact caption at the bottom
+   (phase number, name, title and a progress bar) changes only when the phase changes; the cards stay in the page
+   for screen readers. The camera frames the pallet in the free area above the caption (DOCK, read by frameCam) */
+{const story=$('#story'),P=[...story.querySelectorAll('.step:not(.hero)')].map(st=>st.querySelector('.card')).filter(Boolean);
+ const D=P.map(c=>({k:(c.querySelector('.kicker')||{}).textContent||'',t:(c.querySelector('h2')||{}).textContent||''}));
+ let cap=null,bars=[],on=false,raf=0,rt=0,cur=-1,vis=null,lastW=0;const fill=P.map(()=>-1);
+ const cl=x=>Math.min(1,Math.max(0,x));
+ function build(){cap=document.createElement('div');cap.className='cap';cap.setAttribute('aria-hidden','true');
+  cap.innerHTML='<div class="capb">'+P.map(()=>'<i><b></b></i>').join('')+'</div><div class="capx"><span class="capn"></span><span class="capk"></span><span class="capt"></span></div>';
+  bars=[...cap.querySelectorAll('.capb b')];story.append(cap)}
+ function measure(){if(!cap)return;const h=cap.offsetHeight;story.style.setProperty('--caph',h+'px');DOCK=Math.round(h+28);rendered=false}
+ function show(i){if(i===cur)return;cur=i;const x=cap.querySelector('.capx');
+  x.querySelector('.capn').textContent=(i+1)+'/'+P.length;x.querySelector('.capk').textContent=D[i].k;x.querySelector('.capt').textContent=D[i].t;
+  x.classList.remove('sw');void x.offsetWidth;x.classList.add('sw')}
+ function upd(){if(!on)return;const r=story.getBoundingClientRect(),tot=r.height-innerHeight,u=cl(-r.top/Math.max(1,tot)),f=(u-.1)/.2,n=P.length;
+  show(Math.max(0,Math.min(n-1,Math.floor(f))));
+  bars.forEach((b,i)=>{const v=Math.round(cl(i<n-1?f-i:(f-i)/1.5)*100)/100;if(v!==fill[i]){fill[i]=v;b.style.transform='scaleX('+v+')'}});
+  const o=u>=.07&&r.bottom>innerHeight*.5;if(o!==vis){vis=o;cap.classList.toggle('on',o);document.documentElement.classList.toggle('dockon',o)}}
+ function mode(){const p=PORT();lastW=innerWidth;
   if(p!==on){on=p;
-   if(on){if(!dock)build();P.forEach(x=>trk.append(x[1]));story.classList.add('docked')}
-   else{P.forEach(x=>{x[0].append(x[1]);x[1].style.opacity=''});document.documentElement.classList.remove('dockon');story.classList.remove('docked');story.style.removeProperty('--dock');DOCK=0;rendered=false}}
-  if(on)measure();upd()}
+   if(on){if(!cap)build();story.classList.add('docked');cur=-1;vis=null;fill.fill(-1)}
+   else{story.classList.remove('docked');if(cap)cap.classList.remove('on');document.documentElement.classList.remove('dockon');DOCK=0;rendered=false}}
+  if(on){upd();measure()}}
  addEventListener('scroll',()=>{if(on&&!raf)raf=requestAnimationFrame(()=>{raf=0;upd()})},{passive:true});
- addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(mode,120)});
- if(document.fonts)document.fonts.ready.then(()=>{if(on){measure();upd()}});
+ /* only a real change of width (rotation) matters: the toolbars of mobile browsers change the height while scrolling */
+ addEventListener('resize',()=>{if(innerWidth===lastW)return;clearTimeout(rt);rt=setTimeout(mode,120)});
+ if(document.fonts)document.fonts.ready.then(()=>{if(on)measure()});
  mode()}
 /* in-page scroll */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:RM?'auto':'smooth'})});

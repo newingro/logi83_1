@@ -31,7 +31,10 @@ async function getBin(){const b=await dl(GZ?'3d/scene.bgz':'3d/scene.bin','Caric
  return GZ?await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():await b.arrayBuffer()}
 
 /* quality tiers: pixel ratio (sharpness on 4K and retina screens) and the hero's shadow map */
-function mkTiers(){const top=Math.min(devicePixelRatio||1,2),out=[];for(const d of[top,1.75,1.5,1.25,1,.8])if(d<=top+1e-3&&!out.some(t=>Math.abs(t.dpr-d)<.05))out.push({dpr:d,sh:d>=1.25?2048:1024});return out}
+/* phones: at most 1.5x pixel ratio and a 1024 shadow map; the difference is hard to see on a small screen and it halves the pixels */
+const PHONE=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<=900;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function mkTiers(){const top=Math.min(devicePixelRatio||1,PHONE?1.5:2),out=[];for(const d of[top,1.75,1.5,1.25,1,.8])if(d<=top+1e-3&&!out.some(t=>Math.abs(t.dpr-d)<.05))out.push({dpr:d,sh:d>=1.25&&!PHONE?2048:1024});return out}
 function applyTier(i){SC.tier=i;const t=SC.tiers[i],sun=W3.sun;R.setPixelRatio(t.dpr);size();
  if(sun.shadow.mapSize.x!==t.sh){sun.shadow.mapSize.set(t.sh,t.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
 function size(){if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);frameCam(lastU<0?0:lastU)}
@@ -70,7 +73,8 @@ async function boot(){if(SC.state!=='idle')return;SC.state='boot';prog(.02,'Veri
   const [buf,lms,txs]=await Promise.all([bP,lP,xP]);
   await Promise.race([document.fonts?document.fonts.ready:0,sleep(2500)]);
   prog(.68,'Preparazione della scena');
-  R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!QS.has('gpu')});
+  /* Safari on iOS drops a WebGL frame it has already shown when its toolbars slide in or out; keeping the buffer avoids a blank scene */
+  R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:IOS,failIfMajorPerformanceCaveat:!QS.has('gpu')});
   R.domElement.setAttribute('aria-hidden','true');stage.prepend(R.domElement);
   R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(SC.state!=='still')still('context-lost')});
   SC.tiers=mkTiers();R.setPixelRatio(SC.tiers[0].dpr);
@@ -219,6 +223,8 @@ function loop(now){requestAnimationFrame(loop);const gap=now-last;last=now;
  if(v.z<1&&v.x>-.95&&v.x<.95&&v.y>-.9&&y>(MOB?92:80)&&sn>.02&&sn<.974){tag.style.opacity=1;tag.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}else tag.style.opacity=0}
 function sceneHome(){snapNext=true;rendered=false;if(SC.state==='idle'){pShown=0;prog(0);splash(true);boot()}else if(SC.state==='still')still(SC.why)}
 new ResizeObserver(()=>{rendered=false;if(SC.state==='still')still(SC.why);else size()}).observe(stage);
+/* the browser's own toolbars change the viewport without resizing the stage: draw again anyway */
+const redraw=()=>{rendered=false};addEventListener('resize',redraw);if(window.visualViewport){visualViewport.addEventListener('resize',redraw);visualViewport.addEventListener('scroll',redraw)}
 if(/^#lp-/.test(location.hash))splash(false);else document.documentElement.classList.add('loading');
 setTimeout(()=>{if(SC.state==='boot'){console.warn('scene: timeout');still('timeout')}},90000);
 requestAnimationFrame(loop);

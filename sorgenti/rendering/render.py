@@ -22,7 +22,7 @@ def fk(i):
     for n in root['wheels']:
         piv = O[n]; t = piv.children[0]
         wheels.append((piv, t, None, abs(piv.location.x + 1.12) < .01, 1 if piv.location.y > 0 else -1))
-    r = {'root': root, 'inner': O['FK%d_inner' % i], 'car': O['FK%d_car' % i], 'wheels': []}
+    r = {'root': root, 'inner': O['FK%d_inner' % i], 'mid': O.get('FK%d_mid' % i), 'car': O['FK%d_car' % i], 'chn': O.get('FK%d_chn' % i), 'wheels': []}
     for piv, t, _, st, side in wheels:
         r['wheels'].append((piv, t, .25 if st else .31, st, side))
     return r

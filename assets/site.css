@@ -718,30 +718,24 @@ html.ckmo{overflow:hidden}
 }
 @media(max-width:560px){.ckd form{padding:20px 18px}.ckdb{bottom:-20px;margin:8px -18px -20px;padding:12px 18px 18px;grid-template-columns:1fr 1fr}.ckdb [data-ck=save]{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){.ckb,.cksw span,.cksw span::after{transition:none}}
-/* home 3D story on phones and portrait screens: the phase cards sit in a dock in the lower third (home script, DOCKJS in mk_site.py) */
+/* home 3D story on phones and portrait screens: a compact caption at the bottom instead of the phase cards (home script, DOCKJS in mk_site.py) */
 .story.docked .rail{display:none}
 .story.docked .stage::after{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.4) 46%,rgba(255,255,255,0) 66%)}
 .story.docked .step.hero{align-items:flex-start;padding-top:96px}
-.dock{position:sticky;bottom:0;z-index:5;height:var(--dock,240px);margin-top:calc(-1 * var(--dock,240px));overflow:hidden;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -14px 36px rgba(10,58,92,.14);transform:translateY(calc(100% + 24px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.dock.on{transform:none}
-.dkp{position:absolute;z-index:1;top:12px;left:20px;right:20px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-.dkp i{position:relative;height:3px;border-radius:3px;background:#dde5eb;overflow:hidden}
-.dkp i::after{content:"";position:absolute;inset:0;background:var(--blue);transform:scaleX(var(--p,0));transform-origin:0 50%}
-.dkv{position:absolute;inset:0;-webkit-mask-image:linear-gradient(180deg,transparent 18px,#000 30px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(180deg,transparent 18px,#000 30px,#000 calc(100% - 10px),transparent)}
-.dkt{will-change:transform}
-.dock .card{box-sizing:border-box;height:var(--dock,auto);max-width:none;margin:0;padding:28px 20px 16px;border:0;border-radius:0;box-shadow:none;background:none;overflow:hidden}
-.dock .cardp{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:14px;align-content:start}
-.dock .cardp>*{grid-column:1/-1}
-.dock .card .cimg{grid-column:1;grid-row:1/3;align-self:center;width:56px;height:56px;margin:0 0 10px;border-radius:10px;aspect-ratio:auto}
-.dock .cardp .kicker{grid-column:2;grid-row:1;align-self:end;margin-bottom:2px}
-.dock .cardp h2{grid-column:2;grid-row:2;align-self:start;font-size:clamp(20px,1.6vw + 14px,28px);line-height:1.15;margin-bottom:10px}
-.dock .card p{font-size:clamp(14.5px,.8vw + 11.5px,18px);line-height:1.5;margin:0}
-.dock .card .fact{margin-top:8px;padding-top:8px;font-size:clamp(13.5px,.7vw + 10.5px,16px);line-height:1.45}
-.dock .card .fact b{display:inline;font-size:20px;margin-right:6px}
-.dock .card .ctas{margin-top:10px!important}
-.dock .card .btn{min-height:42px}
-@media(prefers-reduced-motion:reduce){.dock{transition:none}}
-.story.docked .stage img.still{bottom:auto;height:calc(100% - var(--dock,240px) + 24px);object-position:50% 85%!important}
+.story.docked .step:not(.hero) .card{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0;white-space:nowrap}
+.cap{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;margin:calc(-1 * var(--caph,104px)) 12px 0;box-sizing:border-box;padding:12px 16px 14px;background:rgba(255,255,255,.96);border:1px solid rgba(219,227,233,.9);border-radius:16px;box-shadow:0 10px 30px rgba(10,58,92,.16);opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.cap.on{opacity:1;transform:none}
+.capb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin-bottom:10px}
+.capb i{position:relative;height:3px;border-radius:3px;background:#dde5eb;overflow:hidden}
+.capb b{position:absolute;inset:0;background:var(--blue);transform:scaleX(0);transform-origin:0 50%}
+.capx{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:baseline}
+.capn{font:600 12px/1 Inter,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
+.capk{font:600 13px/1.2 Inter,sans-serif;color:var(--blue2)}
+.capt{grid-column:1/-1;margin-top:5px;min-height:2.44em;font:600 18px/1.22 Outfit,Inter,sans-serif;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.capx.sw{animation:capsw .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes capsw{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cap{transition:none}.capx.sw{animation:none}}
+.story.docked .stage img.still{object-position:50% 70%!important}
 /* phones in landscape and other short screens: compact phase cards on the left, the pallet stays on the right */
 @media(max-height:560px) and (min-aspect-ratio:1/1){
  .story .step,.story .step.hero{align-items:center;padding-top:76px;padding-bottom:14px}
