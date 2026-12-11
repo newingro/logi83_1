@@ -82,6 +82,7 @@ I vecchi indirizzi del prototipo a pagina singola (`/#lp-outsourcing`, `/#lp-foo
 | `f/d/000.webp`, `f/m/000.webp` | Immagine renderizzata mostrata al posto del 3D sui dispositivi troppo lenti |
 | `img/foto/` | Le foto delle pagine, ognuna in 4 larghezze (480, 768, 1024 e 1536 px): il browser scarica quella adatta allo schermo |
 | `img/loghi/` | Loghi delle certificazioni e dei partner |
+| `img/italia.svg` | Mappa dell'Italia per le sedi, dai confini regionali ISTAT 2024 generalizzati (licenza CC BY 3.0 IT), generata da `sorgenti/sito/make_map.py`; le sedi e i collegamenti con Prato li disegna `assets/site.js` |
 | `questionario/` | Questionario per il nuovo sito (le risposte si salvano solo nella versione su Claude) |
 | `sorgenti/sito/` | Template e script che generano il sito (`baked_scene.js` è la scena, `mk_site.py` le pagine, `site/` stile e script comuni, `test/` i controlli) |
 | `sorgenti/rendering/` | Script Blender: scena, rendering Cycles, bake delle luci (`lm_*.py`), esportazione per il web. `fixes.py` rifà l'insegna (pannello pieno sui pilastri) e le cabine dei TIR; `props.py` ha il muletto con montante a tre sezioni; `mhuman.py` gli operatori; `run_rebuild.sh` rifà preparazione, bake ed esportazione |

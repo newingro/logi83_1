@@ -1240,6 +1240,7 @@ def main():
         open(OUT + 'img/loghi/%s.webp' % k, 'wb').write(base64.b64decode(L[k].split(',', 1)[1]))
     open(OUT + 'img/favicon.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 153 386 380"><path fill="#0f7dc2" d="M265 153 289 195 173 397H220L196 440H100Z"/><path fill="#0f7dc2" d="M321 245 345 287 229 489H461L486 532H156Z"/></svg>')
     make_photos()
+    shutil.copyfile(SP + 'mapbuild/italia.svg', OUT + 'img/italia.svg')   # map of Italy (ISTAT boundaries), see mapbuild/make_map.py
     home(single, base_css)
     p_azienda(); p_chi_siamo(); p_mission(); p_partners(); p_news(); p_articles()
     p_servizi(); p_deposito(); p_consulenza(); p_outsourcing(); p_software(); p_ecommerce()

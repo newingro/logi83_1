@@ -52,17 +52,25 @@ if(ar){const AR=[['Mantova',14500,'14.500 mÂ²'],['Verona',9000,'6.000 + 3.000 mÂ
  ar.innerHTML=AR.map(a=>`<div><b>${a[0]}</b><i style="--v:${(a[1]/14500).toFixed(3)}"></i><em>${a[2]}</em></div>`).join('');
  if(!RM){ar.classList.add('pre');const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){ar.classList.remove('pre');o.disconnect()}},{threshold:.5});o.observe(ar)}}
 
-/* network map: every site linked to Prato */
+/* network map: Italy from the ISTAT regional boundaries (img/italia.svg, regions with Logi83 sites tinted), the sites
+   at their real position, every one linked to Prato. Sizes are kept in screen pixels whatever the width of the card */
 const mp=$('#map');
-if(mp){const P=[['Prato',43.88,11.10,1,'r'],['Verona',45.44,10.99,1,'r'],['Mantova',45.16,10.79,1,'l'],['Modena',44.65,10.93,1,'r'],['La Spezia',44.10,9.82,1,'b'],['Pistoia',43.93,10.92,0],['Firenze',43.77,11.25,0],['Pisa',43.72,10.40,0],['Livorno',43.55,10.31,1,'l'],['Arezzo',43.46,11.88,1,'r'],['Siena',43.32,11.33,0],['Grosseto',42.76,11.11,1,'r'],['Pesaro',43.91,12.91,1,'r'],['Urbino',43.73,12.64,0],['Tolentino',43.21,13.28,1,'b']];
- const xy=c=>[60+(c[2]-9.7)*.724*72,26+(45.6-c[1])*72],hub=xy(P[0]);let s='<defs><pattern id="dt" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#c9d6e0"/></pattern></defs><rect width="320" height="256" fill="url(#dt)"/>';
- P.forEach((c,i)=>{if(!i||!c[3])return;const[x,y]=xy(c),mx=(hub[0]+x)/2,my=(hub[1]+y)/2,dx=x-hub[0],dy=y-hub[1],L=Math.hypot(dx,dy)||1,k=Math.min(20,L*.25);
-  s+=`<path id="mr${i}" d="M${hub[0].toFixed(1)} ${hub[1].toFixed(1)}Q${(mx-dy/L*k).toFixed(1)} ${(my+dx/L*k).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#0f7dc2" stroke-opacity=".4" stroke-width="1.4"/>`+(RM?'':`<circle r="3" fill="#f2b705" stroke="#8a6500" stroke-width=".6"><animateMotion dur="${(3+(i%4)*.7).toFixed(1)}s" begin="-${(i*.5).toFixed(1)}s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#mr${i}" xlink:href="#mr${i}"/></animateMotion></circle>`)});
- P.forEach((c,i)=>{const[x,y]=xy(c);s+=`<circle data-c="${c[0]}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${!i?6:c[3]?3.4:2.4}" fill="${!i?'#0f7dc2':c[3]?'#0a5f96':'#7fb7dc'}"${!i?' stroke="#fff" stroke-width="2"':''}/>`;
-  if(c[3]){const a=c[4],lx=a==='l'?x-7:a==='b'?x:x+7,ly=a==='b'?y+15:y+4;s+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${a==='l'?'end':a==='b'?'middle':'start'}" style="font:${!i?600:500} 11.5px Inter,sans-serif;fill:#0f1c27;paint-order:stroke;stroke:#fff;stroke-width:3px">${c[0]}</text>`}});
- mp.innerHTML=`<svg viewBox="0 0 320 256" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mappa delle sedi Logi83 collegate a Prato">${s}</svg>`;
+if(mp){const VW=600,VH=686.9,P=[['Prato',217.7,220.1,1,'r'],['Verona',210.1,120.9,1,'r'],['Mantova',201.6,139.1,1,'l'],['Modena',208.4,171.3,1,'r'],['La Spezia',158.7,206.8,1,'l'],['Pistoia',209.1,216.7,0],['Firenze',224.9,226.8,0],['Pisa',185.6,230.6,0],['Livorno',181.6,241.8,1,'l'],['Arezzo',254.3,245.4,1,'r'],['Siena',229.2,255.4,0],['Grosseto',220.0,291.2,1,'l'],['Pesaro',300.9,215.0,1,'r'],['Urbino',288.7,227.3,0],['Tolentino',320.3,258.8,1,'r']],hub=P[0];
+ let mw=0;
+ const draw=()=>{const w=mp.clientWidth;if(!w||w===mw)return;mw=w;const k=VW/w,f=v=>(v*k).toFixed(2);
+  let s=`<defs><pattern id="dt" width="${f(12)}" height="${f(12)}" patternUnits="userSpaceOnUse"><circle cx="${f(6)}" cy="${f(6)}" r="${f(1)}" fill="#d3dee7"/></pattern></defs><rect width="${VW}" height="${VH}" fill="url(#dt)"/>`
+   +`<image href="/img/italia.svg" width="${VW}" height="${VH}"/>`;
+  P.forEach((c,i)=>{if(!i||!c[3])return;const[x,y]=[c[1],c[2]],mx=(hub[1]+x)/2,my=(hub[2]+y)/2,dx=x-hub[1],dy=y-hub[2],L=Math.hypot(dx,dy)||1,q=Math.min(L*.25,18);
+   s+=`<path id="mr${i}" d="M${hub[1]} ${hub[2]}Q${(mx-dy/L*q).toFixed(1)} ${(my+dx/L*q).toFixed(1)} ${x} ${y}" fill="none" stroke="#0f7dc2" stroke-opacity=".55" stroke-width="${f(1.4)}"/>`
+    +(RM?'':`<circle r="${f(3)}" fill="#f2b705" stroke="#8a6500" stroke-width="${f(.6)}"><animateMotion dur="${(3+(i%4)*.7).toFixed(1)}s" begin="-${(i*.5).toFixed(1)}s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#mr${i}"/></animateMotion></circle>`)});
+  P.forEach((c,i)=>{const[x,y]=[c[1],c[2]];s+=`<circle data-c="${c[0]}" cx="${x}" cy="${y}" r="${f(!i?6:c[3]?4:3)}" fill="${!i?'#0f7dc2':c[3]?'#0a5f96':'#5b9fd0'}" stroke="#fff" stroke-width="${f(!i?2:1)}"/>`;
+   if(c[3]){const a=c[4],lx=x+(a==='l'?-1:1)*7*k,ly=y+4*k;s+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${a==='l'?'end':'start'}" style="font:${!i?700:500} ${f(!i?13:12)}px Inter,sans-serif;fill:#0f1c27;paint-order:stroke;stroke:#fff;stroke-width:${f(3)}px;stroke-linejoin:round">${c[0]}</text>`}});
+  s+=`<text x="${VW-8*k}" y="${VH-8*k}" text-anchor="end" style="font:400 ${f(10)}px Inter,sans-serif;fill:#8797a3">Confini regionali: ISTAT</text>`;
+  mp.innerHTML=`<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mappa dell'Italia con le 15 sedi Logi83, collegate alla sede di Prato">${s}</svg>`;
+  mp.querySelectorAll('circle[data-c]').forEach(c=>{if(hl[c.dataset.c])c.classList.add('hl')})};
+ const hl={};draw();if('ResizeObserver'in window)new ResizeObserver(draw).observe(mp);
  /* city chips on the Dove siamo page light up their dot */
- $$('[data-city]').forEach(li=>{const on=v=>{const c=mp.querySelector(`circle[data-c="${li.dataset.city}"]`);if(c)c.classList.toggle('hl',v);li.classList.toggle('hl',v)};
+ $$('[data-city]').forEach(li=>{const on=v=>{hl[li.dataset.city]=v;const c=mp.querySelector(`circle[data-c="${li.dataset.city}"]`);if(c)c.classList.toggle('hl',v);li.classList.toggle('hl',v)};
   li.addEventListener('pointerenter',()=>on(true));li.addEventListener('pointerleave',()=>on(false))})}
 
 /* Google Ads: where the visit came from (gclid, utm_*, kw) goes with the lead event. It is kept for the rest of the

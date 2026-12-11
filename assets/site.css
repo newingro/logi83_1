@@ -779,3 +779,6 @@ html.dockon .ckf,html.dockon .totop,html.ckmo .totop{opacity:0;visibility:hidden
 .lwm i.on{opacity:1;transform:none;filter:none}
 .ldb .lstep{margin-top:clamp(16px,3vh,26px)}
 @media(prefers-reduced-motion:reduce){.lwm i,.lscan{transition:none}}
+/* map of Italy (site.js): a portrait card that fits the whole country */
+.map,.mapv{aspect-ratio:600/687}
+.map svg image,.mapv svg image{filter:drop-shadow(0 6px 10px rgba(10,58,92,.14))}
